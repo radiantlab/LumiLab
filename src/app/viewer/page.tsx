@@ -8,6 +8,7 @@ import { useLocation } from "wouter";
 import type { DropzoneChildrenProps } from "@/components/ui/tauri-dropzone";
 import { TauriDropzone } from "@/components/ui/tauri-dropzone";
 import { pickFiles } from "@/lib/host/pick";
+import { pickOrReport } from "@/lib/report-unreadable";
 import { cn } from "@/lib/utils";
 import { serializeViewerUrl } from "./viewer-url";
 
@@ -26,10 +27,12 @@ export default function ImageViewer() {
       className="size-full p-16"
       id="image-viewer-input"
       onClick={async () => {
-        const [selectedFile] = await pickFiles({
-          filters: [{ extensions: ["hdr"], name: "HDR Image" }],
-          multiple: false,
-        });
+        const [selectedFile] = await pickOrReport(
+          pickFiles({
+            filters: [{ extensions: ["hdr"], name: "HDR Image" }],
+            multiple: false,
+          })
+        );
         if (selectedFile) {
           attemptView(selectedFile);
         }

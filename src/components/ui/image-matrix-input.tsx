@@ -24,6 +24,7 @@ import { isTauri } from "@/lib/host/env";
 import { pickFiles, pickImageSets } from "@/lib/host/pick";
 import { imageFileExtensions } from "@/lib/image-file-extensions";
 import { dropRawConversions } from "@/lib/raw-preview";
+import { pickOrReport, reportUnreadable } from "@/lib/report-unreadable";
 import { cn } from "@/lib/utils";
 import { Field, FieldContent, FieldError } from "./field";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card";
@@ -138,9 +139,23 @@ export function ImageMatrixInput<
       const groups = new Map<string, ImageSet>();
       for (const rawPath of files.toSorted((a, b) => a.localeCompare(b))) {
         console.log("rawPath", rawPath);
-        // biome-ignore lint/performance/noAwaitInLoops: sequential awaits are intentional here; switching to Promise.all would change error-handling semantics (first-failure vs. all-settled) and possibly ordering-dependent grouping behavior in file-set matching.
-        const fileStats = await stat(rawPath);
-        const { isFile } = fileStats;
+        let isFile: boolean;
+        let pendingEntries: FullDirEntry[];
+        try {
+          // biome-ignore lint/performance/noAwaitInLoops: the paths are walked in sorted order so a set's files land in a stable order, and these are a handful of Tauri calls over what a person dropped
+          const fileStats = await stat(rawPath);
+          ({ isFile } = fileStats);
+          pendingEntries = isFile
+            ? [{ ...fileStats, name: path.basename(rawPath), path: rawPath }]
+            : (await readDir(rawPath)).map((e) => ({
+                ...e,
+                path: path.join(rawPath, e.name),
+              }));
+        } catch (reason) {
+          // One unreadable path does not cost the user the rest of the drop.
+          reportUnreadable(rawPath, reason);
+          continue;
+        }
         const fileDir = isFile ? path.dirname(rawPath) : rawPath;
         const groupingDir = path.basename(fileDir);
 
@@ -148,17 +163,6 @@ export function ImageMatrixInput<
           files: [],
           name: groupingDir,
         };
-        let pendingEntries: FullDirEntry[] = [];
-        if (isFile) {
-          pendingEntries = [
-            { ...fileStats, name: path.basename(rawPath), path: rawPath },
-          ];
-        } else {
-          pendingEntries = (await readDir(rawPath)).map((e) => ({
-            ...e,
-            path: path.join(rawPath, e.name),
-          }));
-        }
         arr.files.push(
           ...filterForAcceptance(pendingEntries).map((e) => e.path)
         );
@@ -166,6 +170,9 @@ export function ImageMatrixInput<
       }
 
       const newRows = Array.from(groups.values());
+      if (newRows.length === 0) {
+        return;
+      }
       field.onChange([...(value ?? []), ...newRows]);
     },
     [field, value, filterForAcceptance]
@@ -186,11 +193,19 @@ export function ImageMatrixInput<
   );
 
   const selectFiles = useCallback(async () => {
-    addSets(await pickImageSets({ directory: false, filters: imageFilters }));
+    addSets(
+      await pickOrReport(
+        pickImageSets({ directory: false, filters: imageFilters })
+      )
+    );
   }, [addSets]);
 
   const selectMultipleDirectories = useCallback(async () => {
-    addSets(await pickImageSets({ directory: true, filters: imageFilters }));
+    addSets(
+      await pickOrReport(
+        pickImageSets({ directory: true, filters: imageFilters })
+      )
+    );
   }, [addSets]);
 
   const { selectedImage, setSelectedImage } = useSelectedImage();
@@ -220,10 +235,9 @@ export function ImageMatrixInput<
                 files={sorted}
                 name={row.name}
                 onAdd={async () => {
-                  const newFiles = await pickFiles({
-                    filters: imageFilters,
-                    multiple: true,
-                  });
+                  const newFiles = await pickOrReport(
+                    pickFiles({ filters: imageFilters, multiple: true })
+                  );
                   if (newFiles.length === 0) {
                     return;
                   }

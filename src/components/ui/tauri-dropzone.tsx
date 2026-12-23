@@ -2,6 +2,7 @@
 
 import React from "react";
 import { isTauri } from "@/lib/host/env";
+import { reportUnreadable } from "@/lib/report-unreadable";
 import { cn } from "@/lib/utils";
 import { registerSessionFile } from "@/lib/vfs";
 
@@ -36,6 +37,23 @@ type TauriDropzoneProps = {
   onDrop?: (paths: string[]) => void;
   children?: (opts: DropzoneChildrenProps) => React.ReactNode;
 } & Omit<React.ComponentProps<"button">, "onDrop" | "children">;
+
+/**
+ * The session path for a dropped file, or null once the user has been told it
+ * cannot be read. A dropped folder is the common case: a browser hands it over
+ * as a File whose bytes are not readable.
+ */
+async function registerDropped(file: File): Promise<string | null> {
+  try {
+    return registerSessionFile(
+      file.name,
+      new Uint8Array(await file.arrayBuffer())
+    );
+  } catch (reason) {
+    reportUnreadable(file.name, reason);
+    return null;
+  }
+}
 
 /**
  * DOM drag-and-drop, for the browser build.
@@ -80,11 +98,12 @@ function registerBrowserDragDrop(
     if (files.length === 0) {
       return;
     }
-    Promise.all(
-      files.map(async (file) =>
-        registerSessionFile(file.name, new Uint8Array(await file.arrayBuffer()))
-      )
-    ).then(handlers.onDrop);
+    Promise.all(files.map(registerDropped)).then((registered) => {
+      const paths = registered.filter((path) => path !== null);
+      if (paths.length > 0) {
+        handlers.onDrop(paths);
+      }
+    });
   };
 
   element.addEventListener("dragenter", onDragEnter);
