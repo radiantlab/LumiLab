@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { act, render, screen } from "@testing-library/react";
-import { motionValue } from "framer-motion";
+import { motionValue } from "motion/react";
 
 // Self-contained factory, and the global jest binding: the SWC transform only
 // hoists jest.mock above the imports for the global form.

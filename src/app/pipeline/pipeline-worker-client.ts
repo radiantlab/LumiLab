@@ -15,11 +15,11 @@ import type {
 } from "@/lib/pipeline/pipeline.worker.types";
 import { sanitizeSources } from "@/lib/pipeline/source-paths";
 import { workPath } from "@/lib/pipeline/stages";
-import {
-  PipelineError,
-  type PipelineParams,
-  type PipelineStatusPayload,
+import type {
+  PipelineParams,
+  PipelineStatusPayload,
 } from "@/lib/pipeline/types";
+import { PipelineError } from "@/lib/pipeline/types";
 import { peekRawTiff } from "@/lib/raw-preview";
 
 export interface PipelineRunResult {

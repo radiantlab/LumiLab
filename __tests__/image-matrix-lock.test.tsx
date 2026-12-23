@@ -20,10 +20,8 @@ jest.mock("@tauri-apps/plugin-fs", () => ({
 }));
 
 import { SelectedImageProvider } from "../src/app/pipeline/selected-image-context";
-import {
-  ImageMatrixInput,
-  type ImageSetIssue,
-} from "../src/components/ui/image-matrix-input";
+import type { ImageSetIssue } from "../src/components/ui/image-matrix-input";
+import { ImageMatrixInput } from "../src/components/ui/image-matrix-input";
 import type { ImageSet } from "../src/components/ui/image-set-preview";
 import { TooltipProvider } from "../src/components/ui/tooltip";
 

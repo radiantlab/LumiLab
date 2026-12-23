@@ -1,5 +1,5 @@
-import type { MotionValue } from "framer-motion";
 import { Maximize2, MoveHorizontal, MoveVertical, Radius } from "lucide-react";
+import type { MotionValue } from "motion/react";
 import { Suspense, use, useState } from "react";
 import type { UseFormRegister } from "react-hook-form";
 import { GenericImage } from "@/components/ui/(image)/generic-image";
@@ -11,10 +11,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  type GenericImageMetadata,
-  useGenericImageMetadata,
-} from "@/lib/generic-image-metadata";
+import type { GenericImageMetadata } from "@/lib/generic-image-metadata";
+import { useGenericImageMetadata } from "@/lib/generic-image-metadata";
 import { cn } from "@/lib/utils";
 import type { pipelineConfig } from "./(pipeline-configuration)/config-provider";
 import { ScaledCircularMaskSelection } from "./fs-circular-mas-selection";

@@ -5,7 +5,7 @@ import { describe, expect, it } from "@jest/globals";
 declare const jest: typeof import("@jest/globals").jest;
 
 import { act, render } from "@testing-library/react";
-import { motionValue } from "framer-motion";
+import { motionValue } from "motion/react";
 
 // The component resolves image dimensions asynchronously; the test only cares
 // about the placement maths, so the metadata is supplied directly.

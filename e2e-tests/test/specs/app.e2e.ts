@@ -333,6 +333,7 @@ async function readPipelineState(): Promise<string> {
     // `innerText` rather than a walk over `textContent`: it reports what is
     // rendered, so it excludes the `<style>` blocks that a textContent walk
     // drowns in and includes toast text, which is where a failed run says so.
+    // biome-ignore lint/performance/useDomNodeTextContent: rendered text only, as above
     const shown = (document.body.innerText ?? "")
       .split("\n")
       .map((line) => line.trim())

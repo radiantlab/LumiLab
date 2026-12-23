@@ -26,7 +26,7 @@ tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-os = "2"
 tauri-plugin-opener = "2"
-tauri-plugin-wdio-webdriver = { version = "1.2.0", optional = true }
+tauri-plugin-wdio-webdriver = { version = "2.0.0", optional = true }
 
 [features]
 # this feature is used for production builds or when `devPath` points to the filesystem and the built-in dev server is disabled.

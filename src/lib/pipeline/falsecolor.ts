@@ -32,7 +32,8 @@
 
 import { pc0Cal, pc1Cal } from "./falsecolor-cal";
 import { workPath } from "./stages";
-import { PipelineError, type ToolRunner } from "./types";
+import type { ToolRunner } from "./types";
+import { PipelineError } from "./types";
 
 /** W/sr/m2 -> cd/m2. falsecolor's default and the only one this port supports. */
 const MULT = "179";

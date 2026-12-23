@@ -5,10 +5,8 @@ import { useRouter } from "next/navigation";
 import path from "path";
 import { useCallback } from "react";
 import { toast } from "sonner";
-import {
-  type DropzoneChildrenProps,
-  TauriDropzone,
-} from "@/components/ui/tauri-dropzone";
+import type { DropzoneChildrenProps } from "@/components/ui/tauri-dropzone";
+import { TauriDropzone } from "@/components/ui/tauri-dropzone";
 import { pickFiles } from "@/lib/host/pick";
 import { cn } from "@/lib/utils";
 import { serializeViewerUrl } from "./viewer-url";

@@ -4,13 +4,10 @@ import {
   ArrowDownOnSquareIcon,
   ArrowDownOnSquareStackIcon,
 } from "@heroicons/react/24/solid";
-import Dropzone, { type Accept } from "react-dropzone";
-import {
-  type Control,
-  type FieldValues,
-  type Path,
-  useController,
-} from "react-hook-form";
+import type { Accept } from "react-dropzone";
+import Dropzone from "react-dropzone";
+import type { Control, FieldValues, Path } from "react-hook-form";
+import { useController } from "react-hook-form";
 import type { pipelineConfig } from "@/app/pipeline/(pipeline-configuration)/config-provider";
 import {
   Field,

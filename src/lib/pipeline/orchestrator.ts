@@ -11,7 +11,8 @@
  */
 
 import { falsecolor } from "./falsecolor";
-import { type DecodeImage, filterImages } from "./filter-images";
+import type { DecodeImage } from "./filter-images";
+import { filterImages } from "./filter-images";
 import {
   basename,
   cropArgs,
@@ -28,15 +29,14 @@ import {
   SQUARE_RESPONSE,
   workPath,
 } from "./stages";
-import {
-  PipelineError,
-  type PipelineParams,
-  type StatusEmitter,
-  SUPPORTED_PROJECTIONS,
-  type ToolIo,
-  type ToolResult,
-  type ToolRunner,
+import type {
+  PipelineParams,
+  StatusEmitter,
+  ToolIo,
+  ToolResult,
+  ToolRunner,
 } from "./types";
+import { PipelineError, SUPPORTED_PROJECTIONS } from "./types";
 import {
   calWarning,
   evaluateValidity,
@@ -575,7 +575,7 @@ async function prepareInputs(
     if (convertRaw) {
       // Staged by reference rather than copied, so a frame the host already
       // converted for its thumbnail costs nothing to reuse here.
-      // biome-ignore lint/performance/noAwaitInLoops: same reason as below -- one full frame resident at a time
+      // Awaited in turn so only one full frame is resident at a time.
       await runner.writeFile(output, await convertRaw(image));
     } else {
       await run(runner, "dcraw_emu", dcrawArgs(image, output));

@@ -6,10 +6,8 @@ import {
   renderHook,
   screen,
 } from "@testing-library/react";
-import {
-  type RunConfirmation,
-  RunConfirmDialog,
-} from "../src/app/pipeline/run-confirm-dialog";
+import type { RunConfirmation } from "../src/app/pipeline/run-confirm-dialog";
+import { RunConfirmDialog } from "../src/app/pipeline/run-confirm-dialog";
 import { usePendingConfirmation } from "../src/app/pipeline/use-pending-confirmation";
 
 const GENERATE_ANYWAY = /Generate anyway/i;

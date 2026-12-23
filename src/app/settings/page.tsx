@@ -21,11 +21,11 @@ import prettyBytes from "pretty-bytes";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import type { WasmVersions } from "@/lib/build-versions";
 import {
   TOOL_LABELS,
   TOOL_ORDER,
   TOOL_ROLES,
-  type WasmVersions,
   wasmVersions,
 } from "@/lib/build-versions";
 import { appInfo, canWriteToChosenDirectory } from "@/lib/host/env";

@@ -20,8 +20,27 @@
       "!src-tauri/gen"
     ]
   },
+  // Biome formats Markdown and YAML as of 2.6. Neither was formatted before,
+  // docs/superpowers/ is history, and padding every table to its widest cell
+  // makes a one-word edit a whole-table diff.
+  "markdown": { "formatter": { "enabled": false } },
+  "yaml": { "formatter": { "enabled": false } },
   "linter": {
     "rules": {
+      "nursery": {
+        // Class order changes nothing at runtime, and a nursery rule may
+        // change its order in any release, so adopting it means re-sorting
+        // the whole UI on a patch bump.
+        "useTailwindSortedClasses": "off"
+      },
+      "style": {
+        // Both rules ask for a rewrite of regexes that are correct as they
+        // are, the git and gh guards under .claude/hooks/ among them. The
+        // `u` flag also changes what a pattern accepts, so this is a
+        // behaviour change to review on its own, not a lint fix.
+        "useNamedCaptureGroup": "off",
+        "useUnicodeRegex": "off"
+      },
       "suspicious": {
         // This is an HDRI (High Dynamic Range Imaging) tool: bitwise
         // operators are the correct, idiomatic tool for WebGPU buffer-usage
@@ -88,6 +107,38 @@
     }
   },
   "overrides": [
+    {
+      // Unit tests.
+      //
+      //  - useImportsFirst. `jest.mock` calls come before the import of the
+      //    module under test on purpose; that order is the documented one.
+      //  - useThisInClassMethods. The classes here stub browser APIs jsdom
+      //    lacks (ResizeObserver, Worker). An empty `disconnect()` has no use
+      //    for `this` and still has to be an instance method.
+      "includes": ["__tests__/**", "src/**/*.test.ts", "jest.setup.js"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useImportsFirst": "off",
+            "useThisInClassMethods": "off"
+          }
+        }
+      }
+    },
+    {
+      // Wrappers that forward `htmlFor` through props, and Radix menu labels,
+      // which are group headings rather than form labels; the rule can tell
+      // neither from a bare form label. Call sites of `Label` are still
+      // checked. Those of `FieldLabel` are not: ultracite's preset looks for
+      // components named `Label` only.
+      "includes": [
+        "src/components/ui/context-menu.tsx",
+        "src/components/ui/dropdown-menu.tsx",
+        "src/components/ui/field.tsx",
+        "src/components/ui/select.tsx"
+      ],
+      "linter": { "rules": { "a11y": { "noLabelWithoutControl": "off" } } }
+    },
     {
       // The two end-to-end suites. Both rules disabled here are performance
       // rules, and neither measures anything in a test that drives a real
@@ -175,6 +226,7 @@
             "noExplicitAny": "off"
           },
           "style": {
+            "noExcessiveClassesPerFile": "off",
             "noNamespace": "off"
           }
         }

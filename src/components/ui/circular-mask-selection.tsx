@@ -1,10 +1,6 @@
-import {
-  type MotionValue,
-  motion,
-  useMotionValue,
-  useTransform,
-} from "framer-motion";
 import { Plus } from "lucide-react";
+import type { MotionValue } from "motion/react";
+import { motion, useMotionValue, useTransform } from "motion/react";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
 

@@ -1,13 +1,13 @@
 "use client";
 
 import type { DialogFilter } from "@tauri-apps/plugin-dialog";
-import {
-  type Control,
-  type FieldPathByValue,
-  type FieldValues,
-  type RegisterOptions,
-  useController,
+import type {
+  Control,
+  FieldPathByValue,
+  FieldValues,
+  RegisterOptions,
 } from "react-hook-form";
+import { useController } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   Field,

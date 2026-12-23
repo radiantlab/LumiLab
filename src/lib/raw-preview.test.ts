@@ -9,10 +9,10 @@
  */
 
 import { beforeEach, describe, expect, it } from "@jest/globals";
+import type { RawSourceIo } from "./raw-preview";
 import {
   clearRawPreviewCache,
   dropRawConversions,
-  type RawSourceIo,
   rawCacheBytes,
   rawToTiff,
 } from "./raw-preview";

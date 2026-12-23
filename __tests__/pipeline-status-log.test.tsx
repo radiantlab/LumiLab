@@ -4,10 +4,8 @@ import {
   PipelineStatusProvider,
   usePipelineStatus,
 } from "../src/app/pipeline-status-context";
-import {
-  emitPipelineEvent,
-  type PipelineEventName,
-} from "../src/lib/host/events";
+import type { PipelineEventName } from "../src/lib/host/events";
+import { emitPipelineEvent } from "../src/lib/host/events";
 
 /**
  * Status events used to cross a process boundary from the Rust pipeline, so

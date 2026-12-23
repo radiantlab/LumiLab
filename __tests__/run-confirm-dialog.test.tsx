@@ -1,8 +1,8 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
+import type { RunConfirmation } from "../src/app/pipeline/run-confirm-dialog";
 import {
   describeRunConfirmation,
-  type RunConfirmation,
   RunConfirmDialog,
 } from "../src/app/pipeline/run-confirm-dialog";
 

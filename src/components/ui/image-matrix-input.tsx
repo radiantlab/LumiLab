@@ -3,13 +3,13 @@ import type { DialogFilter } from "@tauri-apps/plugin-dialog";
 import type { DirEntry } from "@tauri-apps/plugin-fs";
 import path from "path";
 import { useCallback } from "react";
-import {
-  type Control,
-  type FieldPathByValue,
-  type FieldValues,
-  type RegisterOptions,
-  useController,
+import type {
+  Control,
+  FieldPathByValue,
+  FieldValues,
+  RegisterOptions,
 } from "react-hook-form";
+import { useController } from "react-hook-form";
 import { toast } from "sonner";
 import { useSelectedImage } from "@/app/pipeline/selected-image-context";
 import {
@@ -18,10 +18,8 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import {
-  type DropzoneChildrenProps,
-  TauriDropzone,
-} from "@/components/ui/tauri-dropzone";
+import type { DropzoneChildrenProps } from "@/components/ui/tauri-dropzone";
+import { TauriDropzone } from "@/components/ui/tauri-dropzone";
 import { isTauri } from "@/lib/host/env";
 import { pickFiles, pickImageSets } from "@/lib/host/pick";
 import { imageFileExtensions } from "@/lib/image-file-extensions";
@@ -29,7 +27,8 @@ import { dropRawConversions } from "@/lib/raw-preview";
 import { cn } from "@/lib/utils";
 import { Field, FieldContent, FieldError } from "./field";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card";
-import { type ImageSet, ImageSetPreview } from "./image-set-preview";
+import type { ImageSet } from "./image-set-preview";
+import { ImageSetPreview } from "./image-set-preview";
 
 export interface ImageSetIssue {
   program: string;

@@ -4,16 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "playwright test",
-    "test:headed": "playwright test --headed",
     "bench": "playwright test -c perf.config.ts",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
   },
   "devDependencies": {
-    "@playwright/test": "^1.62.1",
-    "serve": "^14.2.6"
-  },
-  "overrides": {
-    "compression": "1.8.2"
+    "@playwright/test": "^1.66.1",
+    "serve": "^14.2.8"
   }
 }

@@ -20,7 +20,8 @@ import {
   urlModuleLoader,
   WasmToolRunner,
 } from "./pipeline/wasm-runner";
-import { createRawCache, type RawCache } from "./raw-cache";
+import type { RawCache } from "./raw-cache";
+import { createRawCache } from "./raw-cache";
 import { blobStoreAvailable, idbBlobStore } from "./raw-cache-idb";
 import { rawCacheKey, toolTag } from "./raw-cache-key";
 import {
