@@ -94,7 +94,8 @@ export default function Navigation() {
         </div>
       </div>
 
-      {/* Navigation links */}
+      {/* Navigation links. `replace` keeps a click on the page already open out
+          of the history, where Back would seem to do nothing. */}
       <div
         className="mr-8 ml-8 flex h-12 items-center justify-around border-border border-r border-b border-l"
         id="link-container"
@@ -107,6 +108,7 @@ export default function Navigation() {
               : "cursor-pointer hover:bg-accent" // Inactive page styling
           }`}
           href="/pipeline"
+          replace={pathname === "/pipeline"}
         >
           Image Generator
         </Link>
@@ -119,6 +121,7 @@ export default function Navigation() {
               : "cursor-pointer hover:bg-accent"
           }`}
           href="/settings"
+          replace={pathname === "/settings"}
         >
           Settings
         </Link>
@@ -131,6 +134,7 @@ export default function Navigation() {
               : "cursor-pointer hover:bg-accent"
           }`}
           href="/runs"
+          replace={pathname === "/runs"}
         >
           Runs
         </Link>
@@ -143,6 +147,7 @@ export default function Navigation() {
               : "cursor-pointer hover:bg-accent"
           }`}
           href="/viewer"
+          replace={pathname === "/viewer"}
         >
           Image Viewer
         </Link>

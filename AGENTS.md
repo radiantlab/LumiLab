@@ -84,7 +84,6 @@ The `mattpocock-skills` plugin, enabled in `.claude/settings.json`, reads these.
   needs those fork checkouts beside this one, which is why CI only checks that
   `versions.json` parses.
 - There is no server in production, web or desktop: the build is static files.
-- Pages are not loaded with `React.lazy`, on purpose; `src/app/pages.tsx` says why.
 - Two e2e suites exist because Playwright cannot attach to a Tauri webview:
   `e2e-web/` (Playwright, WebKit first because Safari has no File System Access
   API) and `e2e-tests/` (WebdriverIO through `@wdio/tauri-service`). Each has its

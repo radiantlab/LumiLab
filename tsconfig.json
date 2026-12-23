@@ -20,6 +20,5 @@
     },
     "typeRoots": ["./types", "./node_modules/@types"]
   },
-  "include": ["**/*.ts", "**/*.tsx", "*.mts"],
-  "exclude": ["node_modules", "e2e-tests", "e2e-web", "out", "src-tauri"]
+  "include": ["__tests__", "src", "types", "*.mts", "vitest.setup.ts"]
 }

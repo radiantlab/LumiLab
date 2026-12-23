@@ -1,3 +1,3 @@
-// Empty stub for browser builds to replace Node-only modules like 'fs' and 'path'
+// Stands in for `fs` and `crypto`, which tiff.js requires only under Node.
 const empty: Record<string, unknown> = {};
 export default empty;

@@ -10,10 +10,8 @@
  *  1. **No `@tauri-apps/*` imports.** The point of the port is code that runs
  *     unchanged in both hosts. A Tauri import here would defeat it, and is the
  *     easiest way to break the existing app by accident.
- *  2. **No `node:path` or `fs`.** `vite.config.mts` aliases `path` to
- *     `path-browserify` and stubs `fs` for `tiff.js` compatibility, so both
- *     resolve to something surprising. Paths here are plain strings under a
- *     virtual `/work` prefix.
+ *  2. **No `node:path` or `fs`.** Both are empty stubs in the browser. Paths
+ *     here are plain strings under a virtual `/work` prefix.
  *
  * Nothing imports this module yet. Wiring it into the UI is #232/#233; until
  * then the Rust pipeline remains the only one the app uses.

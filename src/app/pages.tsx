@@ -21,12 +21,18 @@ async function loadPage(path: RoutePath): Promise<void> {
 }
 
 /**
- * Fetches every page ahead of the click that opens it. A deploy deletes the old
- * chunks, so without this a tab left open across one could not go to Settings,
- * and reloading it would lose the run in progress.
+ * Fetches the tabs' pages ahead of the click that opens them. A deploy deletes
+ * the old chunks, so without this a tab left open across one could not go to
+ * Settings, and reloading it would lose the run in progress.
+ *
+ * The page for one HDR picture waits until a picture is opened: it carries
+ * three.js, which is larger than all the others together.
  */
 export function preloadPages(): void {
   for (const path of ROUTES) {
+    if (path === "/viewer/view") {
+      continue;
+    }
     loadPage(path).catch(() => {
       // Only a head start: `Page` tries again and reports for itself.
     });

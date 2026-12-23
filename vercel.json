@@ -3,6 +3,7 @@
   "framework": "vite",
   "outputDirectory": "out",
   "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/assets/(.*)",

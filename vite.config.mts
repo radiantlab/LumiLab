@@ -14,16 +14,25 @@ const emptyModule = fileURLToPath(
 
 /**
  * Writes `pipeline.html`, `viewer/view.html` and so on, each a copy of
- * `index.html`, so every page's URL is a real file.
+ * `index.html`, so every page's URL is a real file. The dev server, which has
+ * no such files, answers the same URLs with `index.html`.
  *
- * The usual alternative is to have the host answer every unknown path with
- * `index.html`. That would answer a missing `/wasm/*` file with a page and a
- * 200, and the check in `wasm-runner.ts` that names a missing tool relies on
- * the 404. `404.html` is what Vercel and `serve` send with that status.
+ * The usual alternative is to answer every unknown path with `index.html`.
+ * That would answer a missing `/wasm/*` file with a page and a 200, and the
+ * check in `wasm-runner.ts` that names a missing tool relies on the 404.
+ * `404.html` is what Vercel and `serve` send with that status.
  */
 function htmlPerRoute(): Plugin {
   return {
-    apply: "build",
+    configureServer(server) {
+      server.middlewares.use((request, _response, next) => {
+        const path = request.url?.split("?")[0];
+        if (ROUTES.some((route) => route === path)) {
+          request.url = "/index.html";
+        }
+        next();
+      });
+    },
     generateBundle: {
       handler(_options, bundle) {
         const index = bundle["index.html"];
@@ -45,6 +54,8 @@ function htmlPerRoute(): Plugin {
 }
 
 export default defineConfig({
+  // Turns off Vite's own answer of `index.html` for every unknown path.
+  appType: "mpa",
   build: { outDir: "out" },
   // `tauri dev` prints Rust errors to the same terminal.
   clearScreen: false,
@@ -60,6 +71,8 @@ export default defineConfig({
       crypto: emptyModule,
       fs: emptyModule,
       path: "path-browserify",
+      // `events` needs no alias. It is in package.json because async-sema
+      // requires it without declaring it.
     },
     // Reads the "@/*" alias from tsconfig.json.
     tsconfigPaths: true,

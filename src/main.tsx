@@ -4,6 +4,7 @@
 import "./app/globals.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { ErrorBoundary } from "react-error-boundary";
 import { Redirect, Route, Switch } from "wouter";
 import RootLayout from "./app/layout";
 import NotFound from "./app/not-found";
@@ -17,20 +18,26 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <RootLayout>
-      <Switch>
-        {/* `replace`, so the back button does not bounce off the root. */}
-        <Route path="/">
-          <Redirect replace to="/pipeline" />
-        </Route>
-        {ROUTES.map((path) => (
-          <Route key={path} path={path}>
-            <Page path={path} />
+    <ErrorBoundary
+      fallback={
+        <p className="m-auto">LumiLab ran into an error. Reload to restart.</p>
+      }
+    >
+      <RootLayout>
+        <Switch>
+          {/* `replace`, so the back button does not bounce off the root. */}
+          <Route path="/">
+            <Redirect replace to="/pipeline" />
           </Route>
-        ))}
-        <Route component={NotFound} />
-      </Switch>
-    </RootLayout>
+          {ROUTES.map((path) => (
+            <Route key={path} path={path}>
+              <Page path={path} />
+            </Route>
+          ))}
+          <Route component={NotFound} />
+        </Switch>
+      </RootLayout>
+    </ErrorBoundary>
   </StrictMode>
 );
 

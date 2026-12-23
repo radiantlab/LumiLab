@@ -41,7 +41,7 @@ export default function RootLayout({
           <PipelineStatusProvider>
             {/*
                   Every page gets a bounded box rather than being left to size
-                  itself against the viewport. The body is `h-screen
+                  itself against the viewport. `#root` is `h-screen
                   overflow-hidden` so the generator page can drive its own
                   resizable panels, which meant any other page taller than the
                   screen was silently clipped instead of scrolling. `min-h-0`

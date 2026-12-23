@@ -16,7 +16,7 @@
 <a href="https://www.clotildepierson.com/software"><img src="https://img.shields.io/badge/website-Radiant%20Lab-green.svg" alt="Radiant Lab" /></a>
 <a href="https://webassembly.org/"><img src="https://img.shields.io/badge/WebAssembly-bundled-%23654FF0?logo=webassembly&logoColor=white" alt="WebAssembly" /></a>
 <a href="https://tauri.app/"><img src="https://img.shields.io/badge/Tauri-v2.11-%2324C8D8?logo=tauri" alt="Tauri v2.11" /></a>
-<a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-v8.4-%23646CFF?logo=vite&logoColor=white" alt="Vite v8.4" /></a>
+<a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white" alt="Vite" /></a>
 <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind%20CSS-v4.3-%2306B6D4?logo=tailwindcss" alt="Tailwind CSS v4.3" /></a>
 </p>
 

@@ -41,17 +41,14 @@ function systemPrefersDark(): boolean {
   );
 }
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // "system" until the effect below has read the stored preference.
-  const [theme, setThemeState] = useState<ThemePreference>("system");
-  const [resolved, setResolved] = useState<"dark" | "light">("light");
+function storedTheme(): ThemePreference {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  return stored === "dark" || stored === "light" ? stored : "system";
+}
 
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY) as ThemePreference | null;
-    if (stored === "dark" || stored === "light" || stored === "system") {
-      setThemeState(stored);
-    }
-  }, []);
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [theme, setThemeState] = useState(storedTheme);
+  const [resolved, setResolved] = useState<"dark" | "light">("light");
 
   useEffect(() => {
     const apply = () => {

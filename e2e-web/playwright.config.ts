@@ -57,9 +57,9 @@ export default defineConfig({
     video: process.env.CI ? "retain-on-failure" : "off",
   },
   webServer: {
-    // Not `vite preview`, which answers a missing file with `index.html` where
-    // a real host sends a 404. `serve` maps `/pipeline` to `pipeline.html`,
-    // which Python's `http.server` notably does not; see DEPLOYMENT.md.
+    // Not `vite preview`: `serve` also sends `404.html`, as a real host does.
+    // It maps `/pipeline` to `pipeline.html`, which Python's `http.server`
+    // notably does not; see DEPLOYMENT.md.
     command: `npx serve ../out -l ${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
