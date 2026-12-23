@@ -39,9 +39,8 @@ jobs:
           persist-credentials: false
 
       - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+        uses: ./.github/actions/install-linux-deps
+        timeout-minutes: 10
 
       # The compiler rust-toolchain.toml names, clippy and rustfmt included.
       - name: Install Rust
@@ -96,11 +95,8 @@ jobs:
 
       - name: Install system dependencies (Ubuntu)
         if: matrix.platform == 'ubuntu-22.04'
-        # webkit2gtk 4.1 is the Tauri v2 one. The 4.0 package that used to be
-        # installed alongside it was for Tauri v1 and does nothing here.
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+        uses: ./.github/actions/install-linux-deps
+        timeout-minutes: 10
 
       - run: npm ci
 
@@ -140,9 +136,8 @@ jobs:
 
       - name: Install system dependencies (Ubuntu)
         if: matrix.platform == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xvfb
+        uses: ./.github/actions/install-linux-deps
+        timeout-minutes: 10
 
       - run: npm ci
 

@@ -1,0 +1,72 @@
+# The Linux packages every Tauri job needs, for ci-desktop and release.
+#
+# The Azure mirror the runners use sometimes trickles at 100 to 300 kB/s. apt's
+# own timeout only fires on silence, so the download is held to a wall clock
+# here and retried from another mirror. Only the download is ever killed: the
+# install runs after it, with every package already on disk.
+#
+# Callers set `timeout-minutes`, because a step in a composite action cannot.
+# Keep it above the 6 minutes the attempts below add up to, plus the install.
+
+name: Install Linux system dependencies
+description: Install the packages Tauri builds and tests need on an Ubuntu runner
+
+inputs:
+  cache:
+    default: "true"
+    description: Reuse downloaded packages from the Actions cache, which apt does not verify again
+
+runs:
+  using: composite
+  steps:
+    # What apt picks depends on what the image already has, so the image version
+    # is part of the key. On a hit nothing below touches a mirror.
+    - id: paths
+      shell: bash
+      run: |
+        {
+          echo "debs=$RUNNER_TEMP/apt-debs"
+          echo "key=apt-$ImageOS-$ImageVersion-$(sha256sum "$GITHUB_ACTION_PATH/action.yml" | cut -c1-12)"
+        } >> "$GITHUB_OUTPUT"
+
+    - id: cache
+      if: inputs.cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        key: ${{ steps.paths.outputs.key }}
+        # Not the directory: apt leaves a lock and a partial/ in it that only
+        # root can read.
+        path: ${{ steps.paths.outputs.debs }}/*.deb
+
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        DEBS: ${{ steps.paths.outputs.debs }}
+        # webkit2gtk 4.1 is the Tauri v2 one. xvfb is for the end-to-end job and
+        # already on the image, so it costs the others nothing.
+        PACKAGES: libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xvfb
+      run: |
+        mirrors=/etc/apt/apt-mirrors.txt
+        mkdir -p "$DEBS"
+        cp "$mirrors" "$RUNNER_TEMP/apt-mirrors.txt"
+        echo "https://archive.ubuntu.com/ubuntu/" > "$RUNNER_TEMP/apt-mirrors-fallback.txt"
+
+        # A killed attempt keeps the packages it finished, so the first limit
+        # can be short and the next attempt only fetches the rest.
+        attempt() {
+          sudo cp "$RUNNER_TEMP/$2" "$mirrors"
+          sudo timeout --kill-after=10 "$1" sh -c "apt-get update &&
+            apt-get install -y --download-only -o Dir::Cache::Archives='$DEBS' $PACKAGES"
+        }
+        attempt 60 apt-mirrors.txt ||
+          { echo "::warning::apt download failed or passed 60 s, trying archive.ubuntu.com"
+            attempt 120 apt-mirrors-fallback.txt; } ||
+          { echo "::warning::archive.ubuntu.com failed or passed 120 s, trying the default mirrors again"
+            attempt 180 apt-mirrors.txt; } ||
+          { echo "::error::no mirror delivered the Linux packages in 6 minutes"
+            exit 1; }
+
+    - shell: bash
+      env:
+        DEBS: ${{ steps.paths.outputs.debs }}
+      run: sudo apt-get install -y -o Dir::Cache::Archives="$DEBS" "$DEBS"/*.deb
