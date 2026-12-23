@@ -30,6 +30,14 @@ within a week during the academic term.
   builds with secrets that belong on the `release` environment, deployable only
   from `main`.
 
-An alert with no fix upstream is dismissed with the reason in the alert, not
-left open: today that is `glib` (pinned through Tauri's GTK 3 stack) and
-`extract-zip` (no patched release; only the WebdriverIO harness uses it).
+An alert we cannot fix is dismissed with the reason in the alert, not left open:
+today that is `domutils` in `e2e-tests/`. `cheerio`, which WebdriverIO depends
+on, crashes on the patched major, and the harness only parses the app's own pages
+with it.
+
+`overrides` in `package.json` and `e2e-tests/package.json` hold patched versions
+of packages whose parents still ask for a vulnerable range, and the `parse5-*`
+adapters that go with them. Drop an entry once `npm audit` stays clean without
+it, and run the suite after adding one: a clean audit does not show that the
+parent still works. The `@types/react` overrides are not for security; they match
+the React pin.
