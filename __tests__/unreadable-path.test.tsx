@@ -1,8 +1,6 @@
-import { beforeEach, describe, expect, it } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useForm } from "react-hook-form";
-
-declare const jest: typeof import("@jest/globals").jest;
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const READABLE_FILE = "/photos/scene1/capt01.jpg";
 const UNREADABLE_FILE = "/photos/.data/JPEG/capt02.jpg";
@@ -17,28 +15,23 @@ const HIDDEN_FILE = `${CARD_FOLDER}/._capt03.jpg`;
 const STAT_REASON = `forbidden path: ${UNREADABLE_FILE}`;
 const READ_DIR_REASON = `failed to read directory at path: ${UNREADABLE_FOLDER}`;
 
-const mockToastError = jest.fn();
+const mockToastError = vi.fn();
 let mockChosen: string[] | null = null;
 let mockIsTauri = true;
 
-jest.mock("sonner", () => ({
+vi.mock("sonner", () => ({
   toast: { error: (...args: unknown[]) => mockToastError(...args) },
 }));
-jest.mock("@/lib/host/env", () => ({ isTauri: () => mockIsTauri }));
-jest.mock("next/navigation", () => ({
-  useRouter: () => ({ push: jest.fn() }),
-}));
-jest.mock("@tauri-apps/plugin-dialog", () => ({
+vi.mock("@/lib/host/env", () => ({ isTauri: () => mockIsTauri }));
+vi.mock("@tauri-apps/plugin-dialog", () => ({
   open: () => Promise.resolve(mockChosen),
 }));
-jest.mock("@tauri-apps/api/path", () => ({
+vi.mock("@tauri-apps/api/path", () => ({
   basename: (p: string) => Promise.resolve(p.split("/").at(-1)),
   dirname: (p: string) => Promise.resolve(p.split("/").slice(0, -1).join("/")),
   join: (...parts: string[]) => Promise.resolve(parts.join("/")),
 }));
-// Only the unreadable paths reject: the preview strip stats every file it is
-// given, and a rejection there would fail the render instead of the drop.
-jest.mock("@tauri-apps/plugin-fs", () => ({
+vi.mock("@tauri-apps/plugin-fs", () => ({
   readDir: (p: string) =>
     p === UNREADABLE_FOLDER
       ? Promise.reject(READ_DIR_REASON)
