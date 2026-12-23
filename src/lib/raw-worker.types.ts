@@ -15,5 +15,4 @@ export interface RawConvertRequest {
 }
 
 export type RawWorkerMessage =
-  | { kind: "done"; tiff: Uint8Array }
-  | { kind: "failed"; message: string };
+  { kind: "done"; tiff: Uint8Array } | { kind: "failed"; message: string };

@@ -21,11 +21,8 @@
 import { describe, expect, it } from "@jest/globals";
 import { runPipeline } from "./orchestrator";
 import type { PipelineParams } from "./types";
-import {
-  type EmscriptenModule,
-  type ModuleFactory,
-  WasmToolRunner,
-} from "./wasm-runner";
+import type { EmscriptenModule, ModuleFactory } from "./wasm-runner";
+import { WasmToolRunner } from "./wasm-runner";
 
 /** Stand-in for a 67 MB TIFF, three orders of magnitude smaller. */
 const LARGE = 64 * 1024;

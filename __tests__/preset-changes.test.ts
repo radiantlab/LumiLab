@@ -1,10 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import {
-  changedSources,
-  type Preset,
-  type PresetSourceIo,
-  sha256Hex,
-} from "../src/lib/presets";
+import type { Preset, PresetSourceIo } from "../src/lib/presets";
+import { changedSources, sha256Hex } from "../src/lib/presets";
 
 const onDisk: Record<string, number[]> = {
   "/cal/fisheye.cal": [1, 2, 3],

@@ -9,14 +9,14 @@
 
 import { describe, expect, it } from "@jest/globals";
 import { isRawImage, runPipeline } from "./orchestrator";
-import {
-  PipelineError,
-  type PipelineParams,
-  type PipelineStatusPayload,
-  type ToolIo,
-  type ToolResult,
-  type ToolRunner,
+import type {
+  PipelineParams,
+  PipelineStatusPayload,
+  ToolIo,
+  ToolResult,
+  ToolRunner,
 } from "./types";
+import { PipelineError } from "./types";
 
 interface Invocation {
   args: string[];

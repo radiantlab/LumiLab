@@ -16,11 +16,8 @@
 import { describe, expect, it } from "@jest/globals";
 import { runPipeline } from "./orchestrator";
 import type { PipelineParams, PipelineStatusPayload } from "./types";
-import {
-  type EmscriptenModule,
-  type ModuleFactory,
-  WasmToolRunner,
-} from "./wasm-runner";
+import type { EmscriptenModule, ModuleFactory } from "./wasm-runner";
+import { WasmToolRunner } from "./wasm-runner";
 
 const picture = (width: number, height: number, body = "PIXELS") =>
   `#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y ${height} +X ${width}\n${body}`;

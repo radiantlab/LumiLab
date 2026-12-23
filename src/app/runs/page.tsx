@@ -27,13 +27,8 @@ import {
 } from "@/components/ui/select";
 import { canRevealInFileManager } from "@/lib/host/env";
 import { revealFile } from "@/lib/host/reveal";
-import {
-  clearRuns,
-  historyStats,
-  type RunOutcome,
-  type RunRecord,
-  readRuns,
-} from "@/lib/run-history";
+import type { RunOutcome, RunRecord } from "@/lib/run-history";
+import { clearRuns, historyStats, readRuns } from "@/lib/run-history";
 import type { buildPipelineParams } from "../pipeline/build-pipeline-params";
 import { useGlobalPipelineConfig } from "../pipeline/pipeline-config-store";
 import { serializeViewerUrl } from "../viewer/viewer-url";

@@ -1,12 +1,9 @@
 "use client";
 
-import {
-  type Control,
-  type FieldValues,
-  type Path,
-  useController,
-} from "react-hook-form";
-import { Button, type ButtonProps } from "@/components/ui/button";
+import type { Control, FieldValues, Path } from "react-hook-form";
+import { useController } from "react-hook-form";
+import type { ButtonProps } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { pickDirectoryFiles, pickFiles } from "@/lib/host/pick";
 
 interface TauriFileDialogFilter {

@@ -2,13 +2,13 @@
 
 import type { ChangeEventHandler, ComponentProps, ReactNode } from "react";
 import { useCallback } from "react";
-import {
-  type Control,
-  type FieldPath,
-  type FieldValues,
-  type RegisterOptions,
-  useController,
+import type {
+  Control,
+  FieldPath,
+  FieldValues,
+  RegisterOptions,
 } from "react-hook-form";
+import { useController } from "react-hook-form";
 
 import {
   Field,

@@ -1,16 +1,7 @@
-import {
-  type PointerEvent as ReactPointerEvent,
-  type RefObject,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import {
-  type ImageRectSelection,
-  useImageSelection,
-} from "./image-selection-context";
+import type { PointerEvent as ReactPointerEvent, RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ImageRectSelection } from "./image-selection-context";
+import { useImageSelection } from "./image-selection-context";
 
 const DEFAULT_DRAG_THRESHOLD_PX = 3;
 

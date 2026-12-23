@@ -12,10 +12,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { ErrorBoundary, type FallbackProps } from "react-error-boundary";
+import type { FallbackProps } from "react-error-boundary";
+import { ErrorBoundary } from "react-error-boundary";
+import type { ReactZoomPanPinchContentRef } from "react-zoom-pan-pinch";
 import {
   getCenterPosition,
-  type ReactZoomPanPinchContentRef,
   TransformComponent,
   TransformWrapper,
 } from "react-zoom-pan-pinch";
@@ -43,27 +44,23 @@ import {
 } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { errorMessage } from "@/lib/error-message";
-import {
-  type HdrMetadata as ParsedHdrMetadata,
-  parseHdrMetadata,
-} from "@/lib/hdr-metadata";
+import type { HdrMetadata as ParsedHdrMetadata } from "@/lib/hdr-metadata";
+import { parseHdrMetadata } from "@/lib/hdr-metadata";
 import { readAnyFile } from "@/lib/host-fs-tauri";
 import { cn } from "@/lib/utils";
+import type { FalsecolorLuminanceMatrix } from "./falsecolor-luminance-webgpu";
 import {
   computeFalsecolorLuminance,
   computeFalsecolorPixelLuminanceCpu,
-  type FalsecolorLuminanceMatrix,
 } from "./falsecolor-luminance-webgpu";
+import type { HeatmapScaleRange } from "./heatmap-texture";
 import {
   buildHeatmapTexture,
   computeAutoScaleRange,
   FALSECOLOR_GRADIENT,
-  type HeatmapScaleRange,
 } from "./heatmap-texture";
-import {
-  HoverLuminanceDetails,
-  type HoverLuminanceSample,
-} from "./hover-luminance-details";
+import type { HoverLuminanceSample } from "./hover-luminance-details";
+import { HoverLuminanceDetails } from "./hover-luminance-details";
 import {
   ImageSelectionProvider,
   useImageSelection,
@@ -74,11 +71,8 @@ import {
 } from "./luminance-aggregates";
 import { SelectionDetails } from "./selection-details";
 import { useImageSelectionLayer } from "./use-image-selection-layer";
-import {
-  EXPOSURE_DEFAULT,
-  ViewControlCard,
-  type ViewType,
-} from "./view-control-card";
+import type { ViewType } from "./view-control-card";
+import { EXPOSURE_DEFAULT, ViewControlCard } from "./view-control-card";
 
 const DEFAULT_FALSECOLOR_MULTIPLIER = 179;
 const HEATMAP_LEGEND_WIDTH = 200;

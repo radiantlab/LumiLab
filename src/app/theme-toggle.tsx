@@ -14,7 +14,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { type ThemePreference, useTheme } from "./theme-provider";
+import type { ThemePreference } from "./theme-provider";
+import { useTheme } from "./theme-provider";
 
 const NEXT: Record<ThemePreference, ThemePreference> = {
   dark: "system",

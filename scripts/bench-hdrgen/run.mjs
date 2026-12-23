@@ -123,7 +123,6 @@ for (const frames of FRAME_COUNTS) {
       records.push(record);
     }
     process.stderr.write(`  wasm-node ${frames} frames, rep ${rep}\n`);
-    // biome-ignore lint/performance/noAwaitInLoops: same reason
     records.push(await runWasmNodeInChild(frames, rep));
   }
 }

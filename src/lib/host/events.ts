@@ -16,9 +16,7 @@
 const channel = new EventTarget();
 
 export type PipelineEventName =
-  | "pipeline-output"
-  | "pipeline-progress"
-  | "pipeline-status";
+  "pipeline-output" | "pipeline-progress" | "pipeline-status";
 
 export function emitPipelineEvent(
   name: PipelineEventName,

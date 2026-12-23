@@ -1,11 +1,11 @@
 "use client";
 
-import { type ComponentProps, useMemo } from "react";
-import { type FieldPath, useFormState } from "react-hook-form";
-import {
-  type pipelineConfig,
-  usePipelineConfig,
-} from "@/app/pipeline/(pipeline-configuration)/config-provider";
+import type { ComponentProps } from "react";
+import { useMemo } from "react";
+import type { FieldPath } from "react-hook-form";
+import { useFormState } from "react-hook-form";
+import type { pipelineConfig } from "@/app/pipeline/(pipeline-configuration)/config-provider";
+import { usePipelineConfig } from "@/app/pipeline/(pipeline-configuration)/config-provider";
 import { AccordionTrigger } from "@/components/ui/accordion";
 import { cn } from "@/lib/utils";
 

@@ -8,6 +8,7 @@
  */
 
 import { describe, expect, it } from "@jest/globals";
+import type { LuminanceArgs } from "./stages";
 import {
   basename,
   cropArgs,
@@ -16,7 +17,6 @@ import {
   falsecolorArgs,
   hdrgenArgs,
   headerEditingArgs,
-  type LuminanceArgs,
   nullifyExposureArgs,
   pcombCalArgs,
   photometricArgs,

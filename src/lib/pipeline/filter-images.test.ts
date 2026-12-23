@@ -8,9 +8,9 @@ import { describe, expect, it } from "@jest/globals";
 
 const MASK_MISMATCH = /cannot be applied to both/;
 
+import type { DecodedImage } from "./filter-images";
 import {
   circleMask,
-  type DecodedImage,
   filterImages,
   frameStats,
   selectExposureRange,

@@ -28,16 +28,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  type GenericImageMetadata,
-  useGenericImageMetadata,
-} from "@/lib/generic-image-metadata";
+import type { GenericImageMetadata } from "@/lib/generic-image-metadata";
+import { useGenericImageMetadata } from "@/lib/generic-image-metadata";
 import { tauriPresetIo } from "@/lib/host/preset-io";
+import type { Preset, PresetFileSlot } from "@/lib/presets";
 import {
   changedSources,
   deletePreset,
-  type Preset,
-  type PresetFileSlot,
   presetFilePath,
   presetId,
   readPresets,
@@ -231,7 +228,9 @@ export function PresetBar({
   return (
     <div className="flex flex-col gap-2 border-b p-4">
       <div className="flex items-center gap-2">
-        <Label className="shrink-0">Preset</Label>
+        <Label className="shrink-0" htmlFor="preset">
+          Preset
+        </Label>
         <Select
           onValueChange={(value) => {
             setSelectedId(value);
@@ -242,7 +241,7 @@ export function PresetBar({
           }}
           value={selectedId}
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger className="w-full" id="preset">
             <SelectValue placeholder="No preset selected" />
           </SelectTrigger>
           <SelectContent>

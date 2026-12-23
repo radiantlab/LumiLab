@@ -1,6 +1,6 @@
 "use client";
 
-import type { MotionValue } from "framer-motion";
+import type { MotionValue } from "motion/react";
 import { Suspense, use, useId, useState } from "react";
 import { GenericImage } from "@/components/ui/(image)/generic-image";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,10 +13,8 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import {
-  type GenericImageMetadata,
-  useGenericImageMetadata,
-} from "@/lib/generic-image-metadata";
+import type { GenericImageMetadata } from "@/lib/generic-image-metadata";
+import { useGenericImageMetadata } from "@/lib/generic-image-metadata";
 import { ScaledCircularMaskSelection } from "./fs-circular-mas-selection";
 
 interface MaskValues {

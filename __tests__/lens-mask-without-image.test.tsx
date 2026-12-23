@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { act, render, screen } from "@testing-library/react";
-import { motionValue } from "framer-motion";
+import { motionValue } from "motion/react";
 import { useForm } from "react-hook-form";
 
 // jest.mock must be hoisted above the imports below, which the SWC transform

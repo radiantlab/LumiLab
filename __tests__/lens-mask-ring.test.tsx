@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { act, render } from "@testing-library/react";
-import { motionValue } from "framer-motion";
+import { motionValue } from "motion/react";
 
 jest.mock("@/lib/generic-image-metadata", () => {
   const metadata = Promise.resolve({ size: [5616, 3744] });

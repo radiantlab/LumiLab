@@ -127,6 +127,7 @@
 }
 
 @layer base {
+  /* biome-ignore lint/suspicious/noDuplicateSelectors: a different cascade layer from the :root above */
   :root {
     --background: 0 0% 100%;
     --foreground: 0 0% 3.9%;

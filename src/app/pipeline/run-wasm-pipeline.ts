@@ -24,11 +24,11 @@ import type {
   PipelineStatusPayload,
 } from "@/lib/pipeline/types";
 import { PipelineError } from "@/lib/pipeline/types";
-import {
-  type ExecuteOptions,
-  executeInWorker,
-  type PipelineRunResult,
+import type {
+  ExecuteOptions,
+  PipelineRunResult,
 } from "./pipeline-worker-client";
+import { executeInWorker } from "./pipeline-worker-client";
 
 /** Where the browser builds are served from. See `public/wasm/README.md`. */
 const WASM_BASE_URL = "/wasm";

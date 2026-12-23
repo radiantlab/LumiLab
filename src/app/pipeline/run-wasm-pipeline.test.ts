@@ -53,12 +53,8 @@ function fakeExecute(): (options: ExecuteOptions) => Promise<{
   };
 }
 
-import {
-  type BuiltPipelineParams,
-  type HostFilesystem,
-  joinOutputPath,
-  runWasmPipeline,
-} from "./run-wasm-pipeline";
+import type { BuiltPipelineParams, HostFilesystem } from "./run-wasm-pipeline";
+import { joinOutputPath, runWasmPipeline } from "./run-wasm-pipeline";
 
 function fakeHost(): HostFilesystem & {
   reads: string[];

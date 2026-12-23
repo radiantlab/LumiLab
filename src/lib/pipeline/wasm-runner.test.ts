@@ -9,11 +9,8 @@
  */
 
 import { describe, expect, it } from "@jest/globals";
-import {
-  type EmscriptenModule,
-  type ModuleFactory,
-  WasmToolRunner,
-} from "./wasm-runner";
+import type { EmscriptenModule, ModuleFactory } from "./wasm-runner";
+import { WasmToolRunner } from "./wasm-runner";
 
 interface FakeInstance extends EmscriptenModule {
   readonly closedFds: number[];

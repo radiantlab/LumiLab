@@ -42,10 +42,8 @@ import {
 } from "@/components/ui/field";
 import { FieldContainerAccordionTrigger } from "@/components/ui/field-accordion-trigger";
 import { FileInput } from "@/components/ui/file-input";
-import {
-  ImageMatrixInput,
-  type ImageSetIssue,
-} from "@/components/ui/image-matrix-input";
+import type { ImageSetIssue } from "@/components/ui/image-matrix-input";
+import { ImageMatrixInput } from "@/components/ui/image-matrix-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -72,10 +70,8 @@ import { appendRun, classifyOutcome } from "@/lib/run-history";
 import { useMotionValueFormState } from "@/lib/use-motion-value-form-state";
 import { usePipelineStatus } from "../pipeline-status-context";
 import { useSettingsStore } from "../stores/settings-store";
-import {
-  PipelineConfigProvider,
-  type pipelineConfig,
-} from "./(pipeline-configuration)/config-provider";
+import type { pipelineConfig } from "./(pipeline-configuration)/config-provider";
+import { PipelineConfigProvider } from "./(pipeline-configuration)/config-provider";
 import { buildPipelineParams } from "./build-pipeline-params";
 import { unsuppliedCalibrationFiles } from "./calibration-files";
 import { LensMaskInput } from "./lens-mask-input";
@@ -83,10 +79,11 @@ import { useGlobalPipelineConfig } from "./pipeline-config-store";
 import { PipelineStatus } from "./pipeline-status";
 import { describeRunProblem } from "./preflight";
 import { PresetBar } from "./preset-bar";
-import { describeBatchSummary, runBatch, type SetPosition } from "./run-batch";
+import type { SetPosition } from "./run-batch";
+import { describeBatchSummary, runBatch } from "./run-batch";
+import type { RunConfirmation } from "./run-confirm-dialog";
 import {
   describeRunConfirmation,
-  type RunConfirmation,
   RunConfirmDialog,
 } from "./run-confirm-dialog";
 import { RunConsole } from "./run-console";
@@ -677,6 +674,7 @@ export default function Home() {
                             render={({ field }) => (
                               <Checkbox
                                 checked={field.value ?? false}
+                                id="filter-irrelevant-src-images"
                                 onBlur={field.onBlur}
                                 onCheckedChange={(checked) =>
                                   field.onChange(Boolean(checked))
@@ -685,7 +683,9 @@ export default function Home() {
                               />
                             )}
                           />
-                          <Label>Keep only useful exposures</Label>
+                          <Label htmlFor="filter-irrelevant-src-images">
+                            Keep only useful exposures
+                          </Label>
                           <InfoIcon className="size-4" />
                         </div>
                       </TooltipTrigger>

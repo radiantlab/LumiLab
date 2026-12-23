@@ -29,10 +29,8 @@
  * for a preview-only shortcut to reach for.
  */
 
-import {
-  convertRawInWorker,
-  type RawConvertOptions,
-} from "./raw-worker-client";
+import type { RawConvertOptions } from "./raw-worker-client";
+import { convertRawInWorker } from "./raw-worker-client";
 
 /**
  * Where the browser builds are served from. See `public/wasm/README.md`.
