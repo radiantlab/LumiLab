@@ -15,8 +15,13 @@
  * does not exist.
  */
 
+import { errorMessage } from "../error-message";
 import { registerOutputFile } from "../vfs";
 import { isTauri } from "./env";
+import { withFolderAccess } from "./folder-access";
+
+/** Where a failed run leaves its trace, inside the output folder. */
+export const TRACE_FOLDER = "pipeline-traces";
 
 export interface SavedOutput {
   /**
@@ -61,11 +66,22 @@ export async function describeOutputFolderProblem(
   }
   const { exists } = await import("@tauri-apps/plugin-fs");
   try {
-    if (await exists(directory)) {
+    const found = await withFolderAccess(
+      directory,
+      async () => {
+        // A folder can be in reach while what is inside it is not: picking its
+        // parent allows the parent's entries and stops there. So this looks as
+        // deep as the run writes, which is a trace in a subfolder.
+        await exists(joinPath(joinPath(directory, TRACE_FOLDER), "probe"));
+        return await exists(directory);
+      },
+      { recursive: true }
+    );
+    if (found) {
       return null;
     }
   } catch (error) {
-    return `Could not check the output folder ${directory}: ${error}. Choose another in Settings.`;
+    return `Could not check the output folder ${directory}: ${errorMessage(error)}. Choose another in Settings.`;
   }
   return `The output folder ${directory} does not exist, so there is nowhere to save the results. Choose another in Settings.`;
 }

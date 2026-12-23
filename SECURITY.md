@@ -12,7 +12,14 @@ within a week during the academic term.
 - **The desktop app** is the real attack surface. Its webview reaches the file
   system through Tauri, under the grants in `src-tauri/capabilities/`. A script
   injected into the webview gets whatever those grants allow, so a new
-  permission is reviewed as a security change.
+  permission is reviewed as a security change. Those grants are the default
+  output folder, plus every file and folder the user has picked or dropped,
+  which the app remembers in its data folder. The webview cannot write there:
+  a script that could would hand itself the whole disk on the next start. It
+  can read, but not change, the presets and run history that an older version
+  left in the app's config folder. Opening a folder also lets the page load
+  images from every folder below it: the dialog plugin grants that and has no
+  option to stop at the folder itself.
 - **The web build** is a static export with no server. Advisories in Vite and its
   plugins reach the build and the dev server, not the deployed site; they are
   still patched.

@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { browser } from "@wdio/globals";
@@ -27,6 +29,62 @@ function createBuildEnv() {
   env.npm_config_node_options = undefined;
 
   return env;
+}
+
+/**
+ * Writes the config that lets the app under test reach the fixtures.
+ *
+ * A real drop or dialog extends the app's file scope at runtime. This suite
+ * drops with a synthetic DOM event, which does not, so the fixtures and the
+ * temporary output folder are granted here instead. Only the binary built below
+ * gets them: nothing in `src-tauri/` names this file.
+ *
+ * The files that remember picked folders are granted too, so `security.e2e.ts`
+ * is refused them by the shipped `deny` and not for want of an `allow`.
+ *
+ * The capability list replaces the default "all files in capabilities/", hence
+ * naming `default`.
+ */
+function writeFixtureAccess(directory) {
+  const fixtures = path.resolve(__dirname, "..", "example");
+  const outputs = path.join(realpathSync(os.tmpdir()), "lumilab-e2e-*");
+  const file = path.join(directory, "tauri.e2e.conf.json");
+  writeFileSync(
+    file,
+    JSON.stringify({
+      // Its own data folder. Under the shipped identifier the fixtures would be
+      // remembered for a LumiLab installed on this machine, and what was picked
+      // there would be in reach of these specs.
+      identifier: "hdricalibrationinterface.e2e",
+      app: {
+        security: {
+          assetProtocol: { scope: [path.join(fixtures, "**")] },
+          capabilities: [
+            "default",
+            {
+              description: "The fixtures and temporary outputs of e2e-tests",
+              identifier: "e2e-fixtures",
+              permissions: [
+                {
+                  allow: [
+                    fixtures,
+                    path.join(fixtures, "**"),
+                    outputs,
+                    path.join(outputs, "**"),
+                    "$APPDATA/.persisted-scope",
+                    "$APPDATA/.persisted-scope-asset",
+                  ],
+                  identifier: "fs:scope",
+                },
+              ],
+              windows: ["main"],
+            },
+          ],
+        },
+      },
+    })
+  );
+  return file;
 }
 
 export const config = {
@@ -62,6 +120,7 @@ export const config = {
   // Build the debug desktop binary, with the embedded WebDriver plugin
   // compiled in via the e2e-driver feature, before the session starts.
   onPrepare: () => {
+    const directory = mkdtempSync(path.join(os.tmpdir(), "lumilab-config-"));
     const build = spawnSync(
       "npm",
       [
@@ -73,6 +132,9 @@ export const config = {
         "--no-bundle",
         "--features",
         "e2e-driver",
+        "--config",
+        // Quoted because `shell: true` joins these into one command line.
+        `"${writeFixtureAccess(directory)}"`,
       ],
       {
         cwd: path.resolve(__dirname, ".."),
@@ -81,6 +143,8 @@ export const config = {
         stdio: "inherit",
       }
     );
+
+    rmSync(directory, { recursive: true });
 
     if (build.status !== 0) {
       process.exit(build.status ?? 1);
