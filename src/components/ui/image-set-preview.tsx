@@ -63,11 +63,15 @@ export function ImageSetPreview({
                 Files: files.length,
                 [fileTypes.length > 1 ? "File Types" : "File Type"]:
                   fileTypes.join(", "),
-                "Average File Size": fileStats.then((stats) =>
-                  prettyBytes(
-                    stats.reduce((acc, fileStat) => acc + fileStat.size, 0) /
-                      stats.length
-                  )
+                "Average File Size": fileStats.then(
+                  (stats) =>
+                    prettyBytes(
+                      stats.reduce((acc, fileStat) => acc + fileStat.size, 0) /
+                        stats.length
+                    ),
+                  // Nothing above this catches what `use` throws, so a
+                  // rejection here would take the whole page down.
+                  () => "some files cannot be read"
                 ),
               } satisfies Record<
                 string,

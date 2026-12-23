@@ -8,6 +8,10 @@ const READABLE_FILE = "/photos/scene1/capt01.jpg";
 const UNREADABLE_FILE = "/photos/.data/JPEG/capt02.jpg";
 const READABLE_FOLDER = "/photos/scene2";
 const UNREADABLE_FOLDER = "/photos/locked";
+// A folder from an exFAT card: macOS leaves a `._` file beside each image, and
+// the fs scope granted for the folder does not cover names that start with a dot.
+const CARD_FOLDER = "/photos/card";
+const HIDDEN_FILE = `${CARD_FOLDER}/._capt03.jpg`;
 
 // The fs plugin rejects with a string, not an Error.
 const STAT_REASON = `forbidden path: ${UNREADABLE_FILE}`;
@@ -43,12 +47,12 @@ jest.mock("@tauri-apps/plugin-fs", () => ({
             isDirectory: false,
             isFile: true,
             isSymlink: false,
-            name: "capt03.jpg",
+            name: p === CARD_FOLDER ? "._capt03.jpg" : "capt03.jpg",
           },
         ]),
   stat: (p: string) =>
-    p === UNREADABLE_FILE
-      ? Promise.reject(STAT_REASON)
+    p === UNREADABLE_FILE || p === HIDDEN_FILE
+      ? Promise.reject(`forbidden path: ${p}`)
       : Promise.resolve({
           isDirectory: !p.endsWith(".jpg"),
           isFile: p.endsWith(".jpg"),
@@ -158,6 +162,16 @@ describe("dropping a path the app cannot read", () => {
     expect(screen.getByTestId("files").textContent).toBe(
       `${READABLE_FILE},${READABLE_FOLDER}/capt03.jpg`
     );
+  });
+});
+
+describe("a set that holds a file the app cannot read", () => {
+  it("says so in the set instead of failing the page", async () => {
+    render(<Harness />);
+    await drop([CARD_FOLDER]);
+
+    expect(screen.getByText("some files cannot be read")).toBeInTheDocument();
+    expect(screen.getByTestId("set-count").textContent).toBe("1");
   });
 });
 

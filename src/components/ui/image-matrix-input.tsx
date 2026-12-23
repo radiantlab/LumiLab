@@ -104,6 +104,20 @@ export function ImageMatrixInput<
     []
   );
 
+  // Grouping into sets happens in `pickImageSets`, because it is the part that
+  // differs by host: a directory on the desktop, `webkitRelativePath` in a
+  // browser. `onDrop` below still handles real dropped paths, which only Tauri
+  // produces.
+  const addSets = useCallback(
+    (sets: { files: string[]; name: string }[]) => {
+      if (sets.length === 0) {
+        return;
+      }
+      field.onChange([...(value ?? []), ...sets]);
+    },
+    [field, value]
+  );
+
   const onDrop = useCallback(
     async (files: string[]) => {
       if (!files.length) {
@@ -169,27 +183,9 @@ export function ImageMatrixInput<
         groups.set(groupingDir, arr);
       }
 
-      const newRows = Array.from(groups.values());
-      if (newRows.length === 0) {
-        return;
-      }
-      field.onChange([...(value ?? []), ...newRows]);
+      addSets(Array.from(groups.values()));
     },
-    [field, value, filterForAcceptance]
-  );
-
-  // Grouping into sets happens in `pickImageSets`, because it is the part that
-  // differs by host: a directory on the desktop, `webkitRelativePath` in a
-  // browser. `onDrop` below still handles real dropped paths, which only Tauri
-  // produces.
-  const addSets = useCallback(
-    (sets: { files: string[]; name: string }[]) => {
-      if (sets.length === 0) {
-        return;
-      }
-      field.onChange([...(value ?? []), ...sets]);
-    },
-    [field, value]
+    [addSets, field, value, filterForAcceptance]
   );
 
   const selectFiles = useCallback(async () => {
