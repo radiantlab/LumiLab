@@ -5,8 +5,8 @@ bracketed RAW exposures into a luminance map with Radiance, hdrgen and LibRaw's
 `dcraw_emu`. One codebase ships two ways: a static web export, and a Tauri
 desktop app that wraps the same export in a native window.
 
-Stack: Next.js (static export, `output: "export"`), React, Tailwind v4, shadcn/ui
-on Radix, zustand; the image pipeline is WebAssembly in a Web Worker
+Stack: Vite (one HTML file per route in `src/routes.ts`), React, wouter, Tailwind
+v4, shadcn/ui on Radix, zustand; the image pipeline is WebAssembly in a Web Worker
 (`src/lib/pipeline/`); persistence is IndexedDB (`src/lib/raw-cache-idb.ts`).
 Tauri 2 only supplies file access, dialogs and window management; it defines no
 commands of its own (`src-tauri/src/main.rs`).
@@ -60,7 +60,7 @@ A tool enforces the first five, so a refusal names the rule you hit.
 - **A new Tauri permission is a security decision.** `src-tauri/capabilities/`
   grants the webview its native reach; add only what a frontend call needs, and
   say which call in the PR.
-- **Check context7** for Next.js, Tauri and the WebdriverIO Tauri service rather
+- **Check context7** for Vite, Vitest, Tauri and the WebdriverIO Tauri service rather
   than recalling them. Write no version numbers into these docs; the manifests
   have them.
 
@@ -83,8 +83,8 @@ The `mattpocock-skills` plugin, enabled in `.claude/settings.json`, reads these.
   and copied in; `public/wasm/README.md` says how. `npm run wasm:versions:check`
   needs those fork checkouts beside this one, which is why CI only checks that
   `versions.json` parses.
-- There is no Next server in production, web or desktop. Anything that needs one
-  (image optimization, route handlers, middleware) does not exist here.
+- There is no server in production, web or desktop: the build is static files.
+- Pages are not loaded with `React.lazy`, on purpose; `src/app/pages.tsx` says why.
 - Two e2e suites exist because Playwright cannot attach to a Tauri webview:
   `e2e-web/` (Playwright, WebKit first because Safari has no File System Access
   API) and `e2e-tests/` (WebdriverIO through `@wdio/tauri-service`). Each has its

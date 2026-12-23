@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -41,7 +41,7 @@ export function RunConsole({
 }) {
   const { lastEmittedOutput, log, progress, setIndex, setTotal, statusText } =
     usePipelineStatus();
-  const router = useRouter();
+  const [, navigate] = useLocation();
   const viewportRef = useRef<HTMLDivElement>(null);
 
   // Follow the tail as entries arrive. The provider appends by replacing the
@@ -67,7 +67,7 @@ export function RunConsole({
   };
 
   const openImage = () => {
-    router.push(
+    navigate(
       serializeViewerUrl("/viewer/view", {
         filePath: lastEmittedOutput?.path,
       })

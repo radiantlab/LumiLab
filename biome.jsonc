@@ -1,10 +1,6 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "extends": [
-    "ultracite/biome/core",
-    "ultracite/biome/react",
-    "ultracite/biome/next"
-  ],
+  "extends": ["ultracite/biome/core", "ultracite/biome/react"],
   "files": {
     // Generated artifacts. None of these are written by hand, so formatting
     // them produces enormous diffs that say nothing and would be undone by
@@ -15,7 +11,7 @@
       "!public/wasm",
       // Marks exported as single-line SVG.
       "!public/logo",
-      "!src/app/icon.svg",
+      "!public/icon.svg",
       // Written by the Tauri CLI.
       "!src-tauri/gen"
     ]
@@ -25,6 +21,8 @@
   // makes a one-word edit a whole-table diff.
   "markdown": { "formatter": { "enabled": false } },
   "yaml": { "formatter": { "enabled": false } },
+  // Inlined by `define` in vite.config.mts.
+  "javascript": { "globals": ["__APP_VERSION__"] },
   "linter": {
     "rules": {
       "nursery": {
@@ -93,16 +91,7 @@
         // fix), the rule is disabled globally. Genuinely hot paths (e.g.
         // drag handlers) were reviewed individually and are cheap,
         // allocation-light closures.
-        "noJsxPropsBind": "off",
-        // This app builds with `output: "export"` (static export) for
-        // bundling into a Tauri desktop shell; there is no Next.js server
-        // to run the Image Optimization API at runtime. next/image would
-        // need `images.unoptimized: true` (losing its main benefit) to even
-        // load, and nothing in this codebase currently uses it, so plain
-        // <img> is the correct choice here rather than the two current
-        // call sites migrating to a component that doesn't fit the
-        // deployment model.
-        "noImgElement": "off"
+        "noJsxPropsBind": "off"
       }
     }
   },
@@ -167,7 +156,7 @@
       // Biome 2.5.3 panics internally ("processing panicked: index out of
       // bounds", inside biome_module_graph::module_resolver) whenever it
       // tries to process these two files, likely due to the parenthesized
-      // Next.js route-group directory segments in their paths ("(image)",
+      // directory segments in their paths ("(image)",
       // "(tiff-image)"). This is a Biome bug, not a project preference;
       // exclude them entirely so `ultracite check`/`fix` don't crash.
       "includes": [
@@ -249,13 +238,9 @@
     {
       // These files run in the browser (webview) and need Node's `path`
       // module polyfilled there via path-browserify, for tiff.js/file-path
-      // handling on user-selected files. next.config.js's webpack
-      // `resolve.fallback` (and the Turbopack `resolveAlias`) only rewrite
-      // the bare "path" specifier to that polyfill, not "node:path"; using
-      // the node: prefix here breaks `next build`, which failed with
-      // "UnhandledSchemeError: Reading from 'node:path' is not handled by
-      // plugins" when ultracite's unsafe fix rewrote these imports. Keep
-      // the bare specifier so the browser bundle keeps working.
+      // handling on user-selected files. The alias in vite.config.mts rewrites
+      // only the bare "path" specifier; "node:path" would reach the browser
+      // as an empty stub.
       "includes": [
         "src/app/viewer/page.tsx",
         "src/components/ui/image-matrix-input.tsx",

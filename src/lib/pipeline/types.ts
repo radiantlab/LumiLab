@@ -10,7 +10,7 @@
  *  1. **No `@tauri-apps/*` imports.** The point of the port is code that runs
  *     unchanged in both hosts. A Tauri import here would defeat it, and is the
  *     easiest way to break the existing app by accident.
- *  2. **No `node:path` or `fs`.** `next.config.js` aliases `path` to
+ *  2. **No `node:path` or `fs`.** `vite.config.mts` aliases `path` to
  *     `path-browserify` and stubs `fs` for `tiff.js` compatibility, so both
  *     resolve to something surprising. Paths here are plain strings under a
  *     virtual `/work` prefix.

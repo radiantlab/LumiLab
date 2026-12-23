@@ -155,7 +155,7 @@ function download(name: string, bytes: Uint8Array): void {
 /**
  * Joins an output directory and a filename.
  *
- * `node:path` is not usable here -- next.config.js aliases `path` to
+ * `node:path` is not usable here -- vite.config.mts aliases `path` to
  * path-browserify for tiff.js -- and the separator is whichever the host
  * already used, so a Windows path stays a Windows path.
  */

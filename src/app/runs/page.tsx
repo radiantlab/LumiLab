@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -63,7 +63,7 @@ export default function RunsPage() {
   const [filter, setFilter] = useState<OutcomeFilter>("all");
   const [logRecord, setLogRecord] = useState<RunRecord | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
-  const router = useRouter();
+  const [, navigate] = useLocation();
   const setGlobalConfig = useGlobalPipelineConfig((state) => state.set);
 
   const load = useCallback(async () => {
@@ -113,7 +113,7 @@ export default function RunsPage() {
       },
     });
     toast.success("Inputs restored. Select an image set to run them.");
-    router.push("/pipeline");
+    navigate("/pipeline");
   };
 
   return (
@@ -196,7 +196,7 @@ export default function RunsPage() {
                         onClick={() => {
                           const [image] = openableOutputs(record);
                           if (image) {
-                            router.push(
+                            navigate(
                               serializeViewerUrl("/viewer/view", {
                                 filePath: image,
                               })

@@ -13,9 +13,9 @@ within a week during the academic term.
   system through Tauri, under the grants in `src-tauri/capabilities/`. A script
   injected into the webview gets whatever those grants allow, so a new
   permission is reviewed as a security change.
-- **The web build** is a static export with no server, so server-side
-  advisories in Next.js do not reach it at runtime; they are still patched,
-  because they reach the build.
+- **The web build** is a static export with no server. Advisories in Vite and its
+  plugins reach the build and the dev server, not the deployed site; they are
+  still patched.
 - **The e2e harnesses** (`e2e-tests/`, `e2e-web/`) run only in CI and on
   contributors' machines, against the app's own build.
 

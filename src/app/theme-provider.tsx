@@ -42,10 +42,7 @@ function systemPrefersDark(): boolean {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // Always "system" on the first render. This is a static export, so the
-  // server-rendered HTML is produced at build time and cannot know the user's
-  // preference; reading localStorage here instead of in an effect would make
-  // the first client render disagree with it and hydration would fail.
+  // "system" until the effect below has read the stored preference.
   const [theme, setThemeState] = useState<ThemePreference>("system");
   const [resolved, setResolved] = useState<"dark" | "light">("light");
 

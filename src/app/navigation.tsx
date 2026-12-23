@@ -8,9 +8,8 @@
  */
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "wouter";
 import { appInfo } from "@/lib/host/env";
 import { openExternal } from "@/lib/host/open-external";
 import { ThemeToggle } from "./theme-toggle";
@@ -21,7 +20,7 @@ import { ThemeToggle } from "./theme-toggle";
  * @returns React component with navigation links and app information
  */
 export default function Navigation() {
-  const pathname = usePathname();
+  const [pathname] = useLocation();
 
   const [appName, setAppName] = useState<string>("");
 

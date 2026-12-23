@@ -57,8 +57,7 @@ export default function SettingsPage() {
   const [appName, setAppName] = useState<string>("");
   const [tauriVersion, setTauriVersion] = useState<string>("");
   const [tools, setTools] = useState<WasmVersions | null>(null);
-  // Resolved in an effect rather than inline: this is a static export, so the
-  // first render happens at build time where there is no window to ask.
+  // True until the effect below has asked the host.
   const [canChooseOutput, setCanChooseOutput] = useState(true);
   const [toolsError, setToolsError] = useState<string | null>(null);
   // Null distinguishes "no persistent tier on this host" from "empty cache",

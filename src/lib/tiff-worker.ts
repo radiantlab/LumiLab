@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 
-import Tiff from "tiff.js";
+import "tiff.js";
 import type {
   TiffDecodeRequest,
   TiffDecodeResponse,
@@ -9,6 +9,12 @@ import type {
   TiffWorkerErrorResponse,
   TiffWorkerRequest,
 } from "./tiff-worker.types";
+
+// tiff.js assigns `module.exports` only where it finds Node's `process`. In a
+// worker it sets a global instead.
+const { Tiff } = self as unknown as {
+  Tiff: typeof import("tiff.js").default;
+};
 
 // Back-compat: legacy decode messages without an "op" field
 interface LegacyDecodeRequest {

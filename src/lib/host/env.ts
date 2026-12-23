@@ -53,12 +53,12 @@ export interface AppInfo {
  * Name and version.
  *
  * Baked in from package.json for the browser, where Tauri's app API has
- * nothing to answer with. `NEXT_PUBLIC_*` is inlined at build time, so this
+ * nothing to answer with. The version is inlined at build time, so this
  * costs no runtime lookup and cannot disagree with what was shipped.
  */
 export async function appInfo(): Promise<AppInfo> {
-  const name = process.env.NEXT_PUBLIC_APP_NAME ?? "LumiLab";
-  const version = process.env.NEXT_PUBLIC_APP_VERSION ?? "0.0.0";
+  const name = "LumiLab";
+  const version = __APP_VERSION__;
 
   if (!isTauri()) {
     return { name, tauriVersion: null, version };

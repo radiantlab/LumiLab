@@ -5,7 +5,7 @@ import {
   FolderOpenIcon,
   PhotoIcon,
 } from "@heroicons/react/24/solid";
-import { useRouter } from "next/navigation";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -43,7 +43,7 @@ export function PipelineStatus({
   stopRequested: boolean;
 }) {
   const { progress, statusText, lastEmittedOutput } = usePipelineStatus();
-  const router = useRouter();
+  const [, navigate] = useLocation();
 
   return (
     <div className="flex flex-col gap-2">
@@ -95,7 +95,7 @@ export function PipelineStatus({
             <DropdownMenuItem
               disabled={!lastEmittedOutput}
               onClick={() => {
-                router.push(
+                navigate(
                   serializeViewerUrl("/viewer/view", {
                     filePath: lastEmittedOutput?.path,
                   })
