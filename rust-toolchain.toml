@@ -2,6 +2,6 @@
 # pull request of its own: a new clippy release can fail `-D warnings` on code
 # nobody touched, and that should be the only thing such a pull request shows.
 [toolchain]
-channel = "1.99.0"
+channel = "1.100.1"
 components = ["clippy", "rustfmt"]
 profile = "minimal"
