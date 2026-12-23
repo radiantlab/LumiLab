@@ -6,7 +6,7 @@
  * at a higher version left for this test to downgrade from.
  */
 import "fake-indexeddb/auto";
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { DatabaseVersionError, getDocument } from "./kv";
 
 describe("opening at a version lower than what's on disk", () => {

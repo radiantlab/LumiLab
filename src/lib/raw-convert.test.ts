@@ -8,7 +8,7 @@
  * helper.
  */
 
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import type { EmscriptenModule, ModuleFactory } from "./pipeline/wasm-runner";
 import { WasmToolRunner } from "./pipeline/wasm-runner";
 import { baseName, convertRaw } from "./raw-convert";

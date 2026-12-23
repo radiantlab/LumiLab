@@ -1,12 +1,12 @@
 /**
  * Recovery from a failed open(), in its own file for the same reason as
- * `kv-upgrade.test.ts`: each Jest test file gets its own module registry, so
+ * `kv-upgrade.test.ts`: each test file gets its own module registry, so
  * a fresh `fake-indexeddb` in-memory database and a fresh `connection`
  * module variable, with nothing else in this run able to interfere with the
  * failure this test injects.
  */
 import "fake-indexeddb/auto";
-import { describe, expect, it, jest } from "@jest/globals";
+import { describe, expect, it, vi } from "vitest";
 import { getDocument, putDocument } from "./kv";
 
 describe("recovering from a failed open()", () => {
@@ -22,7 +22,7 @@ describe("recovering from a failed open()", () => {
     // addEventListener/dispatchEvent; if kv.ts ever moved to that API this
     // mock would stop reflecting reality without failing loudly -- it would
     // just silently stop exercising the failure path this test is for.
-    const openSpy = jest.spyOn(indexedDB, "open").mockImplementationOnce(() => {
+    const openSpy = vi.spyOn(indexedDB, "open").mockImplementationOnce(() => {
       const request = {
         error: new Error("simulated open failure"),
         onblocked: null,

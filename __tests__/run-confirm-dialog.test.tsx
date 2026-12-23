@@ -1,5 +1,5 @@
-import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import type { RunConfirmation } from "../src/app/pipeline/run-confirm-dialog";
 import {
   describeRunConfirmation,
@@ -19,7 +19,7 @@ const TARGET_RESOLUTION = /Target resolution/i;
 const CALIBRATION_FILES = /Calibration files/i;
 
 function renderDialog(confirmation: RunConfirmation | null) {
-  const onDecision = jest.fn<(proceed: boolean) => void>();
+  const onDecision = vi.fn<(proceed: boolean) => void>();
   render(
     <RunConfirmDialog confirmation={confirmation} onDecision={onDecision} />
   );

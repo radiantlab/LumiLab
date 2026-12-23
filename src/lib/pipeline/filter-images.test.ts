@@ -4,7 +4,7 @@
  * discard a whole bracket.
  */
 
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 
 const MASK_MISMATCH = /cannot be applied to both/;
 

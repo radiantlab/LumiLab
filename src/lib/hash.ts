@@ -6,7 +6,7 @@
  * sake of one twelve-line function.
  */
 
-/** Lowercase hex SHA-256. `crypto.subtle` is polyfilled for tests in jest.setup.js. */
+/** Lowercase hex SHA-256. */
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", bytes as BufferSource);
   return Array.from(new Uint8Array(digest))

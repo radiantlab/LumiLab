@@ -18,7 +18,7 @@
  * size-independent, plus the proportion, which is not.
  */
 
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { runPipeline } from "./orchestrator";
 import type { PipelineParams } from "./types";
 import type { EmscriptenModule, ModuleFactory } from "./wasm-runner";

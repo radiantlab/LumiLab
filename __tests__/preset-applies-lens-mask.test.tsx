@@ -1,14 +1,10 @@
-import { describe, expect, it } from "@jest/globals";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useForm } from "react-hook-form";
-
-// jest.mock must be hoisted above the imports below, which the SWC transform
-// only does for the global binding, not one imported from @jest/globals.
-declare const jest: typeof import("@jest/globals").jest;
+import { describe, expect, it, vi } from "vitest";
 
 const PRESET_MASK = { radius: 1800, x: 2808, y: 1935 };
 
-jest.mock("@/lib/presets", () => ({
+vi.mock("@/lib/presets", () => ({
   changedSources: () => Promise.resolve([]),
   deletePreset: () => Promise.resolve(),
   presetFilePath: () => null,
@@ -33,7 +29,7 @@ jest.mock("@/lib/presets", () => ({
   savePreset: () => Promise.resolve(),
 }));
 
-jest.mock("@/lib/generic-image-metadata", () => ({
+vi.mock("@/lib/generic-image-metadata", () => ({
   useGenericImageMetadata: () => undefined,
 }));
 

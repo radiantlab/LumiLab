@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { groupRunsByDay } from "../src/app/runs/group-runs";
 import type { RunRecord } from "../src/lib/run-history";
 

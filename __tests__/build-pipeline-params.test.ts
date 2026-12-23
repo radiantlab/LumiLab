@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import type { pipelineConfig } from "../src/app/pipeline/(pipeline-configuration)/config-provider";
 import { buildPipelineParams } from "../src/app/pipeline/build-pipeline-params";
 

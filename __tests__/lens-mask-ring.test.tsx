@@ -1,18 +1,24 @@
-import { describe, expect, it } from "@jest/globals";
 import { act, render } from "@testing-library/react";
 import { motionValue } from "motion/react";
+import { describe, expect, it, vi } from "vitest";
 
-jest.mock("@/lib/generic-image-metadata", () => {
+vi.mock("@/lib/generic-image-metadata", () => {
   const metadata = Promise.resolve({ size: [5616, 3744] });
   return { useGenericImageMetadata: () => metadata };
 });
-
-declare const jest: typeof import("@jest/globals").jest;
 
 import { LensMaskEditor } from "../src/app/pipeline/lens-mask-editor";
 
 const IMAGE_WIDTH = 5616;
 const IMAGE_HEIGHT = 3744;
+
+/**
+ * A fraction as `style` reads it back. Browsers round a percentage when they
+ * serialize it; jsdom keeps six significant digits, as Chromium does.
+ */
+function percent(fraction: number): string {
+  return `${Number((fraction * 100).toPrecision(6))}%`;
+}
 
 function maskCircle(root: HTMLElement): HTMLElement {
   const circle = root.ownerDocument.querySelector<HTMLElement>(
@@ -74,9 +80,9 @@ describe("lens mask in the editor", () => {
     // the origin whenever that measurement was taken too early.
     const { style } = maskCircle(root);
 
-    expect(style.width).toBe(`${((936 * 2) / IMAGE_WIDTH) * 100}%`);
-    expect(style.left).toBe(`${((2808 - 936) / IMAGE_WIDTH) * 100}%`);
-    expect(style.top).toBe(`${((1872 - 936) / IMAGE_HEIGHT) * 100}%`);
+    expect(style.width).toBe(percent((936 * 2) / IMAGE_WIDTH));
+    expect(style.left).toBe(percent((2808 - 936) / IMAGE_WIDTH));
+    expect(style.top).toBe(percent((1872 - 936) / IMAGE_HEIGHT));
   });
 
   it("stays square so the circle is round at any container shape", async () => {
@@ -86,7 +92,7 @@ describe("lens mask in the editor", () => {
       radius: 936,
     });
 
-    expect(maskCircle(root).style.aspectRatio).toBe("1");
+    expect(maskCircle(root).style.aspectRatio).toBe("1 / 1");
   });
 
   it("places an unplaced mask at the image centre with a quarter-height radius", async () => {

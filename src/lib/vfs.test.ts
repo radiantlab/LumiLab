@@ -9,7 +9,7 @@
  * later reader was served nothing at all.
  */
 
-import { afterEach, describe, expect, it } from "@jest/globals";
+import { afterEach, describe, expect, it } from "vitest";
 import { clearSessionFiles, readVirtual, registerSessionFile } from "./vfs";
 
 afterEach(() => {

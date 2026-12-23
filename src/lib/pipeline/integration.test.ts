@@ -13,7 +13,7 @@
  * picture and the whole run stops if it cannot.
  */
 
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { runPipeline } from "./orchestrator";
 import type { PipelineParams, PipelineStatusPayload } from "./types";
 import type { EmscriptenModule, ModuleFactory } from "./wasm-runner";

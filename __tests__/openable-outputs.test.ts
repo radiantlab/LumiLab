@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { openableOutputs } from "../src/app/runs/openable-outputs";
 import type { RunRecord } from "../src/lib/run-history";
 

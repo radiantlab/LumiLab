@@ -1,5 +1,5 @@
-import { describe, expect, it } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import Home from "../src/app/pipeline/page";
 import { SelectedImageProvider } from "../src/app/pipeline/selected-image-context";
 import { PipelineStatusProvider } from "../src/app/pipeline-status-context";

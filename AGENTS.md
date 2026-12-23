@@ -19,7 +19,7 @@ commands of its own (`src-tauri/src/main.rs`).
 ```bash
 npm run check        # Biome via ultracite; npm run fix applies the safe fixes
 npm run typecheck
-npm test             # Jest unit suite
+npm test             # Vitest unit suite
 ```
 
 All three clean. For a change under `src-tauri/`, also

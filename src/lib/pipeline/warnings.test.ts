@@ -3,7 +3,7 @@
  * and `src-tauri/src/pipeline/validity.rs`, with the same fixtures.
  */
 
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import {
   calWarning,
   evaluateValidity,

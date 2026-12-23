@@ -1,15 +1,11 @@
-import { describe, expect, it } from "@jest/globals";
 import { act, render, screen } from "@testing-library/react";
 import { motionValue } from "motion/react";
+import { describe, expect, it, vi } from "vitest";
 
-// Self-contained factory, and the global jest binding: the SWC transform only
-// hoists jest.mock above the imports for the global form.
-jest.mock("@/lib/generic-image-metadata", () => {
+vi.mock("@/lib/generic-image-metadata", () => {
   const metadata = Promise.resolve({ size: [5616, 3744] });
   return { useGenericImageMetadata: () => metadata };
 });
-
-declare const jest: typeof import("@jest/globals").jest;
 
 const DIALOG_TITLE = /Configure lens mask/;
 

@@ -3,7 +3,7 @@
  *
  * In its own module so `raw-worker.ts` and the settings page can name these
  * types without importing an implementation -- and so the OPFS implementation
- * is never pulled into a Jest run, where `navigator.storage` does not exist.
+ * is never pulled into a unit test run, where `navigator.storage` does not exist.
  */
 
 /** Somewhere large binary blobs live, addressed by key. */

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it, vi } from "vitest";
 
 /**
  * Storage moved from JSON files under Tauri's config directory to IndexedDB,
@@ -10,7 +10,7 @@ import { describe, expect, it } from "@jest/globals";
 
 const documents = new Map<string, unknown>();
 
-jest.mock("../src/lib/storage/kv", () => {
+vi.mock("../src/lib/storage/kv", () => {
   // A real subclass, not a bare object shape: F1's fix to `readJson` tells
   // this class apart with `instanceof`, and a mock that only matched by
   // duck-typing would leave that check untested against the one thing it
@@ -41,8 +41,6 @@ jest.mock("../src/lib/storage/kv", () => {
     },
   };
 });
-
-declare const jest: typeof import("@jest/globals").jest;
 
 import { readJson, STORAGE_VERSION, writeJson } from "../src/lib/app-storage";
 import { DatabaseVersionError } from "../src/lib/storage/kv";

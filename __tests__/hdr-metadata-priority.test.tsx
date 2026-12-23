@@ -1,5 +1,5 @@
-import { describe, expect, it } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { HdrMetadataDetails } from "../src/app/viewer/view/illuminance-details";
 
 const KEY_LABEL_REGEX = /^(CAPDATE|COMPUTED_VERTICAL_ILLUMINANCE|FORMAT|VIEW)$/;

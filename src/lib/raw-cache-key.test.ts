@@ -1,6 +1,4 @@
-import { beforeEach, describe, expect, it } from "@jest/globals";
-
-declare const jest: typeof import("@jest/globals").jest;
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const DEFAULT_ARGS = ["-T", "-o", "1", "-W", "-j", "-q", "3"];
 
@@ -10,16 +8,16 @@ const DEFAULT_ARGS = ["-T", "-o", "1", "-W", "-j", "-q", "3"];
  * that is the whole point of folding the tool tag into the key -- so a test
  * has to be able to change it independently of the recorded commit.
  */
-const mockDcrawArgs = jest.fn(
+const mockDcrawArgs = vi.fn(
   (_inputPath: string, _outputPath: string) => DEFAULT_ARGS
 );
 
 // A thin wrapper, not `dcrawArgs: mockDcrawArgs` directly: the factory below
-// runs the moment "./pipeline/stages" is required, which -- once the mock
-// call is hoisted above imports -- is before `mockDcrawArgs` is assigned.
+// runs the moment "./pipeline/stages" is imported, which, once the mock
+// call is hoisted above imports, is before `mockDcrawArgs` is assigned.
 // Deferring the reference into a nested closure means it is only read when
 // the mocked `dcrawArgs` is actually called, by which point it exists.
-jest.mock("./pipeline/stages", () => ({
+vi.mock("./pipeline/stages", () => ({
   dcrawArgs: (inputPath: string, outputPath: string) =>
     mockDcrawArgs(inputPath, outputPath),
 }));
@@ -34,7 +32,7 @@ const VERSIONS = {
 };
 
 function mockFetch(body: unknown) {
-  globalThis.fetch = jest.fn(() =>
+  globalThis.fetch = vi.fn(() =>
     Promise.resolve({ json: () => Promise.resolve(body), ok: true })
   ) as unknown as typeof fetch;
 }

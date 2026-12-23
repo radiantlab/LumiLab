@@ -7,7 +7,7 @@
  * See #241 for why those differ.
  */
 
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { parseHdrMetadata } from "./hdr-metadata";
 
 const encode = (text: string) => new TextEncoder().encode(text);

@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from "@jest/globals";
+import { describe, expect, it, vi } from "vitest";
 import { describeBatchSummary, runBatch } from "../src/app/pipeline/run-batch";
 import type { ImageSet } from "../src/components/ui/image-set-preview";
 
@@ -98,7 +98,7 @@ describe("runBatch", () => {
 
   it("announces each set before running it, with its position in the batch", async () => {
     const onBeginSet =
-      jest.fn<(at: { position: number; total: number }) => void>();
+      vi.fn<(at: { position: number; total: number }) => void>();
 
     await runBatch({
       onBeginSet,
@@ -114,7 +114,7 @@ describe("runBatch", () => {
   // any batch machinery: one call, and a summary the caller can stay quiet
   // about.
   it("treats a single set as one plain run", async () => {
-    const runSet = jest.fn<() => Promise<void>>(() => Promise.resolve());
+    const runSet = vi.fn<() => Promise<void>>(() => Promise.resolve());
 
     const summary = await runBatch({ runSet, sets: [set("only")] });
 
@@ -128,7 +128,7 @@ describe("runBatch", () => {
   });
 
   it("does nothing when there are no sets", async () => {
-    const runSet = jest.fn<() => Promise<void>>(() => Promise.resolve());
+    const runSet = vi.fn<() => Promise<void>>(() => Promise.resolve());
 
     const summary = await runBatch({ runSet, sets: [] });
 

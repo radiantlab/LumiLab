@@ -11,7 +11,7 @@
  * and must not poison the ones behind it.
  */
 
-import { afterEach, describe, expect, it } from "@jest/globals";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { convertRawInWorker, resetRawWorker } from "./raw-worker-client";
 

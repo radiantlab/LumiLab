@@ -2,12 +2,12 @@
  * F4: a call after onversionchange must succeed by reopening, not fail
  * forever. In its own file so this test's own trigger for onversionchange
  * (an explicit open at version 3) does not collide with the one in
- * `kv-versionchange.test.ts` -- each Jest test file gets its own
+ * `kv-versionchange.test.ts`: each test file gets its own
  * `fake-indexeddb` registry, so the database this test bumps to version 3
  * is not the same one another file already bumped.
  */
 import "fake-indexeddb/auto";
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { getDocument, putDocument } from "./kv";
 
 const TEST_TIMEOUT_MS = 5000;
