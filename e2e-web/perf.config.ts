@@ -31,8 +31,7 @@ export default defineConfig({
   ...(isLocal
     ? {
         webServer: {
-          // `next start` cannot serve this build -- `output: "export"` means
-          // there is no server to start. See `playwright.config.ts`.
+          // `serve` rather than `vite preview`; see `playwright.config.ts`.
           command: `npx serve ../out -l ${PORT}`,
           reuseExistingServer: true,
           timeout: 60_000,

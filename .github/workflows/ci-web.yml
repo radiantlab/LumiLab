@@ -128,6 +128,7 @@ jobs:
         run: |
           test -f out/index.html
           test -f out/pipeline.html
+          test -f out/viewer/view.html
           test -f out/wasm/versions.json
           test -f out/wasm/hdrgen.wasm
 

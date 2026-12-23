@@ -114,7 +114,7 @@ The viewer works on every platform with no additional software. It requires WebG
 - **Virtual filesystem**: `src/lib/vfs.ts` gives browser-side files synthetic paths, so the pipeline's path-based contract holds unchanged. Two lifetimes: `/session/...` dies with the tab, `/presets/...` is IndexedDB-backed and survives.
 - **Pipeline status & error UX**: a shared `PipelineStatusProvider` coordinates progress and error state across pages.
 - **Toast notifications** (`sonner`) for success/error/action feedback app-wide.
-- **Static export**: the Next.js frontend builds via `output: "export"`. No Node server at runtime: Tauri serves the bundle on the desktop, and any static host serves it on the web.
+- **Static export**: Vite builds the frontend to `out/`, with one HTML file per route. No Node server at runtime: Tauri serves the bundle on the desktop, and any static host serves it on the web.
 
 ## 8. Recent Fixes
 

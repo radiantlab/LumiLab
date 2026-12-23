@@ -1,7 +1,6 @@
 "use client";
 
 import { LocateFixed, SquareX } from "lucide-react";
-import { redirect } from "next/navigation";
 import { parseAsString, useQueryState } from "nuqs";
 import {
   Suspense,
@@ -34,6 +33,7 @@ import {
   Scene,
   WebGLRenderer,
 } from "three";
+import { Redirect } from "wouter";
 import { HdrMetadataDetails } from "@/app/viewer/view/illuminance-details";
 import { Button } from "@/components/ui/button";
 import {
@@ -444,18 +444,10 @@ function ImageViewerErrorState({ error }: FallbackProps) {
 }
 
 export default function ImageViewerViewPage() {
-  return (
-    <Suspense>
-      <ImageViewerPageContent />
-    </Suspense>
-  );
-}
-
-function ImageViewerPageContent() {
   const [filePath] = useQueryState("filePath", parseAsString);
   console.log({ filePath });
   if (!filePath) {
-    redirect("/viewer");
+    return <Redirect replace to="/viewer" />;
   }
 
   return (

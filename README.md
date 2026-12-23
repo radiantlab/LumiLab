@@ -16,7 +16,7 @@
 <a href="https://www.clotildepierson.com/software"><img src="https://img.shields.io/badge/website-Radiant%20Lab-green.svg" alt="Radiant Lab" /></a>
 <a href="https://webassembly.org/"><img src="https://img.shields.io/badge/WebAssembly-bundled-%23654FF0?logo=webassembly&logoColor=white" alt="WebAssembly" /></a>
 <a href="https://tauri.app/"><img src="https://img.shields.io/badge/Tauri-v2.11-%2324C8D8?logo=tauri" alt="Tauri v2.11" /></a>
-<a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Next.js-v16.2-%23000000?logo=nextdotjs" alt="Next.js v16.2" /></a>
+<a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white" alt="Vite" /></a>
 <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind%20CSS-v4.3-%2306B6D4?logo=tailwindcss" alt="Tailwind CSS v4.3" /></a>
 </p>
 
@@ -106,8 +106,8 @@ For further guidance about creating and calibrating HDR images, please consult [
 
 This project leverages [Tauri](https://tauri.app/) with [Rust](https://www.rust-lang.org/) and the following frameworks:
 
-- [Next.js](https://nextjs.org/)
-- [Tailwind CSS](https://tailwindcss.com/docs/guides/nextjs)
+- [Vite](https://vite.dev/) and [React](https://react.dev/)
+- [Tailwind CSS](https://tailwindcss.com/)
 
 The image-processing tools are built from forks we maintain and committed as
 WebAssembly in `public/wasm/`. Rebuilding them is only necessary when bumping

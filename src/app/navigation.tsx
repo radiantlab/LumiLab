@@ -8,9 +8,8 @@
  */
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "wouter";
 import { appInfo } from "@/lib/host/env";
 import { openExternal } from "@/lib/host/open-external";
 import { ThemeToggle } from "./theme-toggle";
@@ -21,7 +20,7 @@ import { ThemeToggle } from "./theme-toggle";
  * @returns React component with navigation links and app information
  */
 export default function Navigation() {
-  const pathname = usePathname();
+  const [pathname] = useLocation();
 
   const [appName, setAppName] = useState<string>("");
 
@@ -95,7 +94,8 @@ export default function Navigation() {
         </div>
       </div>
 
-      {/* Navigation links */}
+      {/* Navigation links. `replace` keeps a click on the page already open out
+          of the history, where Back would seem to do nothing. */}
       <div
         className="mr-8 ml-8 flex h-12 items-center justify-around border-border border-r border-b border-l"
         id="link-container"
@@ -108,6 +108,7 @@ export default function Navigation() {
               : "cursor-pointer hover:bg-accent" // Inactive page styling
           }`}
           href="/pipeline"
+          replace={pathname === "/pipeline"}
         >
           Image Generator
         </Link>
@@ -120,6 +121,7 @@ export default function Navigation() {
               : "cursor-pointer hover:bg-accent"
           }`}
           href="/settings"
+          replace={pathname === "/settings"}
         >
           Settings
         </Link>
@@ -132,6 +134,7 @@ export default function Navigation() {
               : "cursor-pointer hover:bg-accent"
           }`}
           href="/runs"
+          replace={pathname === "/runs"}
         >
           Runs
         </Link>
@@ -144,6 +147,7 @@ export default function Navigation() {
               : "cursor-pointer hover:bg-accent"
           }`}
           href="/viewer"
+          replace={pathname === "/viewer"}
         >
           Image Viewer
         </Link>

@@ -22,7 +22,7 @@ function createBuildEnv() {
   const env = { ...process.env };
 
   // WDIO loads this config via tsx, which leaks Node loader hooks into child
-  // npm processes and breaks Next.js font resolution during the Tauri build.
+  // npm processes, the Tauri build among them.
   env.NODE_OPTIONS = undefined;
   env.npm_config_node_options = undefined;
 

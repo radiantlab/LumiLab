@@ -81,9 +81,9 @@ export function urlModuleLoader(baseUrl: string): ModuleLoader {
     const url = `${baseUrl}/${tool}.js`;
     await assertReachable(url, tool);
     try {
-      const module = (await import(
-        /* webpackIgnore: true */ /* turbopackIgnore: true */ url
-      )) as { default: ModuleFactory };
+      const module = (await import(/* @vite-ignore */ url)) as {
+        default: ModuleFactory;
+      };
       return module.default;
     } catch (error) {
       throw new Error(

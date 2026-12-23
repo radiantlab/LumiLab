@@ -155,9 +155,8 @@ function download(name: string, bytes: Uint8Array): void {
 /**
  * Joins an output directory and a filename.
  *
- * `node:path` is not usable here -- next.config.js aliases `path` to
- * path-browserify for tiff.js -- and the separator is whichever the host
- * already used, so a Windows path stays a Windows path.
+ * `node:path` is an empty stub in the browser. The separator is whichever the
+ * host already used, so a Windows path stays a Windows path.
  */
 export function joinPath(directory: string, name: string): string {
   const trimmed = directory.replace(TRAILING_SEPARATOR, "");

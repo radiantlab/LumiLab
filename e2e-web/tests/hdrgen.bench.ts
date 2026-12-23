@@ -1,7 +1,7 @@
 /**
  * The same hdrgen merge, in a browser, with nothing else in the way.
  *
- * Deliberately not the app: no Next build, no worker, no UI, no other eleven
+ * Deliberately not the app: no app build, no worker, no UI, no other eleven
  * stages. It loads the same `public/wasm/hdrgen.js`, stages the same frames
  * under the same names, and calls the same `callMain`, so the only thing that
  * differs from the Node leg is the engine. A number taken through the

@@ -57,10 +57,9 @@ export default defineConfig({
     video: process.env.CI ? "retain-on-failure" : "off",
   },
   webServer: {
-    // `next start` cannot serve this build: `next.config.js` sets
-    // `output: "export"`, so there is no server to start. `serve` maps
-    // `/pipeline` to `pipeline.html`, which Python's `http.server` notably
-    // does not -- see DEPLOYMENT.md.
+    // Not `vite preview`: `serve` also sends `404.html`, as a real host does.
+    // It maps `/pipeline` to `pipeline.html`, which Python's `http.server`
+    // notably does not; see DEPLOYMENT.md.
     command: `npx serve ../out -l ${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

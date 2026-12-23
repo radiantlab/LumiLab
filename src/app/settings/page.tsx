@@ -57,9 +57,7 @@ export default function SettingsPage() {
   const [appName, setAppName] = useState<string>("");
   const [tauriVersion, setTauriVersion] = useState<string>("");
   const [tools, setTools] = useState<WasmVersions | null>(null);
-  // Resolved in an effect rather than inline: this is a static export, so the
-  // first render happens at build time where there is no window to ask.
-  const [canChooseOutput, setCanChooseOutput] = useState(true);
+  const canChooseOutput = canWriteToChosenDirectory();
   const [toolsError, setToolsError] = useState<string | null>(null);
   // Null distinguishes "no persistent tier on this host" from "empty cache",
   // since the row below hides on null and would misleadingly read 0 B on 0.
@@ -84,7 +82,6 @@ export default function SettingsPage() {
     }
 
     fetchAppInfo();
-    setCanChooseOutput(canWriteToChosenDirectory());
     // Surfaced rather than swallowed: a missing versions.json means the wasm
     // artifacts were refreshed without regenerating it, and the numbers shown
     // would otherwise silently describe a different build.
@@ -199,7 +196,7 @@ export default function SettingsPage() {
     // covered whatever the page ended with, and no amount of bottom margin
     // fixes that reliably because the bar's height is not the margin's
     // business. `min-h-0` is what lets the middle child shrink and take the
-    // overflow, since the body is `h-screen overflow-hidden`.
+    // overflow, since `#root` is `h-screen overflow-hidden`.
     <div className="flex min-h-0 flex-1 flex-col bg-muted text-foreground">
       <main className="mx-8 mb-8 min-h-0 flex-1 overflow-y-auto border-border border-r border-l bg-background p-5">
         <div className="grid grid-cols-1 gap-6">

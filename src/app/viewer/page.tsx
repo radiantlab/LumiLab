@@ -1,10 +1,10 @@
 "use client";
 
 import { ArrowDownOnSquareStackIcon } from "@heroicons/react/24/solid";
-import { useRouter } from "next/navigation";
 import path from "path";
 import { useCallback } from "react";
 import { toast } from "sonner";
+import { useLocation } from "wouter";
 import type { DropzoneChildrenProps } from "@/components/ui/tauri-dropzone";
 import { TauriDropzone } from "@/components/ui/tauri-dropzone";
 import { pickFiles } from "@/lib/host/pick";
@@ -12,13 +12,13 @@ import { cn } from "@/lib/utils";
 import { serializeViewerUrl } from "./viewer-url";
 
 export default function ImageViewer() {
-  const router = useRouter();
+  const [, navigate] = useLocation();
   const attemptView = (filePath: string) => {
     if (path.extname(filePath).toLowerCase() !== ".hdr") {
       toast.error("The selected file is not an HDR image");
       return;
     }
-    router.push(serializeViewerUrl("/viewer/view", { filePath }));
+    navigate(serializeViewerUrl("/viewer/view", { filePath }));
   };
 
   return (

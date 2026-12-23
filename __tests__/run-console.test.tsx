@@ -27,10 +27,6 @@ vi.mock("../src/app/pipeline-status-context", () => ({
   }),
 }));
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: () => undefined }),
-}));
-
 const SET_LINE = /Set 1 of 3/;
 
 import { RunConsole } from "../src/app/pipeline/run-console";

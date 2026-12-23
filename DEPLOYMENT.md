@@ -5,8 +5,9 @@ and no API: every image stays in the browser that opened it.
 
 ## Vercel
 
-Vercel detects Next.js and needs no configuration. Import the repository and
-deploy; `next.config.js` already sets `output: "export"`.
+Import the repository and deploy. `vercel.json` names the framework, the output
+directory and the clean URLs, and overrides whatever the project's dashboard
+says.
 
 Two things worth knowing rather than discovering:
 
@@ -29,11 +30,16 @@ npm run build     # writes ./out
 ```
 
 Serve `out/` as static files. The only requirements are the `.wasm` MIME type
-above and clean-URL handling, which almost every static host does.
+above and clean-URL handling: `/pipeline` has to serve `pipeline.html`. Most
+static hosts do that, some behind a setting.
+
+Do not answer unknown paths with `index.html`, the usual setup for a
+single-page app. Every page has its own file, so nothing needs it, and it would
+turn a missing `.wasm` file into a page with status 200. The app relies on the
+404 to say which tool is missing.
 
 For a quick local check, note that Python's `http.server` does **not** map
-`/pipeline` to `pipeline.html`, so use the `.html` paths or a server that
-does:
+`/pipeline` to `pipeline.html`. Use a server that does:
 
 ```sh
 npx serve out
