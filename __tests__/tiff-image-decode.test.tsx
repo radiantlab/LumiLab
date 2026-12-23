@@ -1,7 +1,5 @@
-import { afterAll, beforeEach, describe, expect, it } from "@jest/globals";
 import { act, render } from "@testing-library/react";
-
-declare const jest: typeof import("@jest/globals").jest;
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 interface DecodeCall {
   maxHeight?: number;
@@ -9,7 +7,7 @@ interface DecodeCall {
 }
 const decodeCalls: DecodeCall[] = [];
 
-jest.mock("@/lib/tiff-worker-client", () => ({
+vi.mock("@/lib/tiff-worker-client", () => ({
   decodeTiff: (_buffer: ArrayBuffer, options: DecodeCall) => {
     decodeCalls.push(options);
     // Resolves with a 1x1 image. The assertions are about what the decode was
@@ -22,7 +20,7 @@ jest.mock("@/lib/tiff-worker-client", () => ({
     });
   },
 }));
-jest.mock("@/components/ui/(image)/(tiff-image)/use-tiff-bytes", () => {
+vi.mock("@/components/ui/(image)/(tiff-image)/use-tiff-bytes", () => {
   // One promise for the whole module, because the real hook memoises. Handing
   // back a new one per render makes the identity of TiffImage's only effect
   // dependency change every render, which loops until the heap gives out.

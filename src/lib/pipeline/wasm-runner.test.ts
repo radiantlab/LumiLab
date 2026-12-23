@@ -8,7 +8,7 @@
  * reuses an instance. Those are the parts that can silently drift.
  */
 
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import type { EmscriptenModule, ModuleFactory } from "./wasm-runner";
 import { WasmToolRunner } from "./wasm-runner";
 

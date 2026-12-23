@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it, vi } from "vitest";
 
 /**
  * A preset stores the *contents* of its calibration files. It used to copy
@@ -15,7 +15,7 @@ import { describe, expect, it } from "@jest/globals";
 const sources = new Map<string, Uint8Array>();
 const stored = new Map<string, Uint8Array>();
 
-jest.mock("../src/lib/storage/kv", () => ({
+vi.mock("../src/lib/storage/kv", () => ({
   deleteFile: () => Promise.resolve(),
   fileKeys: () => Promise.resolve([]),
   getDocument: () => Promise.resolve(undefined),
@@ -25,8 +25,6 @@ jest.mock("../src/lib/storage/kv", () => ({
     return Promise.resolve();
   },
 }));
-
-declare const jest: typeof import("@jest/globals").jest;
 
 import type { pipelineConfig } from "../src/app/pipeline/(pipeline-configuration)/config-provider";
 import type { PresetSourceIo } from "../src/lib/presets";

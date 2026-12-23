@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import type { LogEntry } from "../src/app/pipeline-status-context";
 import { classifyOutcome } from "../src/lib/run-history";
 

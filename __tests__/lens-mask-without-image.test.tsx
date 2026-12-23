@@ -1,15 +1,11 @@
-import { describe, expect, it } from "@jest/globals";
 import { act, render, screen } from "@testing-library/react";
 import { motionValue } from "motion/react";
 import { useForm } from "react-hook-form";
-
-// jest.mock must be hoisted above the imports below, which the SWC transform
-// only does for the global binding, not one imported from @jest/globals.
-declare const jest: typeof import("@jest/globals").jest;
+import { describe, expect, it, vi } from "vitest";
 
 // The hook returns nothing when there is no path, which is the state under
 // test: no preview image has been clicked.
-jest.mock("@/lib/generic-image-metadata", () => ({
+vi.mock("@/lib/generic-image-metadata", () => ({
   useGenericImageMetadata: (path?: string) =>
     path ? Promise.resolve({ size: [5616, 3744] }) : undefined,
 }));

@@ -5,7 +5,7 @@
  * it afterwards -- `undefined` in jsdom is the accurate "absent" baseline for
  * the next test in this file, not a leftover from whichever case ran before.
  */
-import { afterEach, describe, expect, it, jest } from "@jest/globals";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   estimateQuotaBytes,
   persistStorageBestEffort,
@@ -54,7 +54,7 @@ describe("estimateQuotaBytes", () => {
 
 describe("persistStorageBestEffort", () => {
   it("calls navigator.storage.persist()", async () => {
-    const persist = jest.fn(() => Promise.resolve(true));
+    const persist = vi.fn(() => Promise.resolve(true));
     Object.defineProperty(navigator, "storage", {
       configurable: true,
       value: { persist },

@@ -1,4 +1,3 @@
-import { describe, expect, it } from "@jest/globals";
 import {
   act,
   fireEvent,
@@ -6,6 +5,7 @@ import {
   renderHook,
   screen,
 } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import type { RunConfirmation } from "../src/app/pipeline/run-confirm-dialog";
 import { RunConfirmDialog } from "../src/app/pipeline/run-confirm-dialog";
 import { usePendingConfirmation } from "../src/app/pipeline/use-pending-confirmation";

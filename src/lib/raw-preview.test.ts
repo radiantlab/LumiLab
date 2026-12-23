@@ -8,7 +8,7 @@
  * stale entry, and that a long session does not grow without bound.
  */
 
-import { beforeEach, describe, expect, it } from "@jest/globals";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { RawSourceIo } from "./raw-preview";
 import {
   clearRawPreviewCache,

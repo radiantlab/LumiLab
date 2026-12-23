@@ -3,14 +3,14 @@
  *
  * `kv.test.ts` and every other test that imports `./kv` opens the database at
  * the current `DATABASE_VERSION` as its first act, which would leave nothing
- * at version 1 left to upgrade from by the time this ran. Jest gives each
+ * at version 1 left to upgrade from by the time this ran. Vitest gives each
  * test file its own module registry, and `fake-indexeddb/auto` seeds a fresh
  * in-memory `indexedDB` per registry, so being alone in this file is what
  * guarantees the database does not already exist above version 1 when the
  * test below creates it.
  */
 import "fake-indexeddb/auto";
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { blobKeys, getDocument, getFile, resetConnectionForTests } from "./kv";
 
 describe("the version 1 to 2 upgrade", () => {

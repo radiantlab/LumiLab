@@ -11,13 +11,12 @@
  * A regression here tends to read as a hang rather than a failing assertion
  * -- the production `open()` promise this exercises simply never settles,
  * because it deadlocks on the newer tab's `onblocked`. That was verified by
- * hand while building this fix: removing `onversionchange` made this test
- * run past Jest's tool-level timeout with no output. The explicit per-test
- * timeout below turns that into a red test in a few seconds rather than a
- * run that has to be killed.
+ * hand while building this fix, by removing `onversionchange`. The explicit
+ * per-test timeout below keeps that a red test in a few seconds, whatever the
+ * runner's default is.
  */
 import "fake-indexeddb/auto";
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { getDocument } from "./kv";
 
 const TEST_TIMEOUT_MS = 5000;

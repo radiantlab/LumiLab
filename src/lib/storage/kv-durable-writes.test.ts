@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { afterEach, describe, expect, it } from "@jest/globals";
+import { afterEach, describe, expect, it } from "vitest";
 import { getDocument, putDocument, updateDocument } from "./kv";
 
 // What aborts a transaction at commit time in the field is quota exhaustion,

@@ -7,7 +7,7 @@
  * ordering.
  */
 
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import type { PipelineStatusPayload } from "@/lib/pipeline/types";
 import type { ExecuteOptions } from "./pipeline-worker-client";
 

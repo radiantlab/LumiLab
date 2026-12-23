@@ -1,6 +1,6 @@
-import { describe, expect, it } from "@jest/globals";
 import { render } from "@testing-library/react";
 import { motionValue } from "motion/react";
+import { describe, expect, it } from "vitest";
 import { CircularMaskSelection } from "../src/components/ui/circular-mask-selection";
 
 function renderMask(thinEdge: boolean) {

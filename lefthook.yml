@@ -39,6 +39,6 @@ pre-push:
     typecheck:
       run: npm run typecheck
     unit:
-      run: npm test -- --ci
+      run: npm test
     scripts:
       run: npm run test:scripts

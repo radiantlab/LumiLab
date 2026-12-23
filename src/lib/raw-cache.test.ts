@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { beforeEach, describe, expect, it } from "@jest/globals";
+import { beforeEach, describe, expect, it } from "vitest";
 import { BUDGET_BYTES, createRawCache, QUOTA_SHARE } from "./raw-cache";
 import type { BlobStore } from "./raw-cache.types";
 import { deleteDocument } from "./storage/kv";

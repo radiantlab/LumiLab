@@ -1,13 +1,11 @@
-import { describe, expect, it } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useForm } from "react-hook-form";
+import { describe, expect, it, vi } from "vitest";
 
-declare const jest: typeof import("@jest/globals").jest;
-
-jest.mock("@tauri-apps/plugin-dialog", () => ({
+vi.mock("@tauri-apps/plugin-dialog", () => ({
   open: () => Promise.resolve(null),
 }));
-jest.mock("@tauri-apps/plugin-fs", () => ({
+vi.mock("@tauri-apps/plugin-fs", () => ({
   readDir: () => Promise.resolve([]),
   stat: () => Promise.resolve({ isDirectory: false, isFile: true, size: 1024 }),
 }));

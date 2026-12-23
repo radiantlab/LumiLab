@@ -155,7 +155,7 @@ To work on the web build alone, `npm run dev` is enough. There is no Rust to com
 ### Testing
 
 ```sh
-npm test              # unit tests (Jest)
+npm test              # unit tests (Vitest)
 npm run check         # lint and format (Biome, via ultracite)
 npm run test:e2e:web      # builds ./out, then drives it in WebKit and Chromium
 npm run test:e2e:desktop  # builds the Tauri app, then drives it in its own webview

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { sha256Hex } from "./hash";
 
 const HEX_DIGEST = /^[0-9a-f]{64}$/;

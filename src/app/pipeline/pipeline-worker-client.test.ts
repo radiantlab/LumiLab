@@ -16,18 +16,16 @@
  * real one does, so they fail against a client that transfers borrowed bytes.
  */
 
-import { afterEach, describe, expect, it } from "@jest/globals";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PipelineParams } from "@/lib/pipeline/types";
 import { clearSessionFiles, readVirtual, registerSessionFile } from "@/lib/vfs";
 
-declare const jest: typeof import("@jest/globals").jest;
+const peekedTiff = vi.fn<() => Promise<Uint8Array | undefined>>();
 
-const peekedTiff = jest.fn<() => Promise<Uint8Array | undefined>>();
-
-jest.mock("@/lib/raw-preview", () => ({
+vi.mock("@/lib/raw-preview", () => ({
   peekRawTiff: () => peekedTiff(),
 }));
-jest.mock("@/lib/host/raw-io", () => ({ tauriRawIo: {} }));
+vi.mock("@/lib/host/raw-io", () => ({ tauriRawIo: {} }));
 
 import { executeInWorker } from "./pipeline-worker-client";
 

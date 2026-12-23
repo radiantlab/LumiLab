@@ -1,6 +1,6 @@
 /** Ported from the `mod tests` block in `src-tauri/src/pipeline/output_naming.rs`. */
 
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { completionMessage, outputStem, runTimestamp } from "./output-naming";
 
 const DATETIME = "2026-07-29_11-41-49";

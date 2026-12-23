@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { getDocument, putDocument, updateDocument } from "./kv";
 
 describe("updateDocument", () => {

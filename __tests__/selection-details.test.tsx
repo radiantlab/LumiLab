@@ -1,5 +1,5 @@
-import { describe, expect, it } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { ImageSelectionProvider } from "../src/app/viewer/view/image-selection-context";
 import type { LuminanceSummary } from "../src/app/viewer/view/luminance-aggregates";
 import { SelectionDetails } from "../src/app/viewer/view/selection-details";

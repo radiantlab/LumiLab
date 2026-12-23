@@ -12,7 +12,7 @@
  * and `navigator.storage` -- used to clamp the budget and to ask for
  * persistence -- is injected the same way, in `raw-cache-quota.ts`: this
  * module never names either, so the eviction and index logic is the part
- * worth testing, and stays testable under Jest, where neither exists.
+ * worth testing, and stays testable in jsdom, where neither exists.
  *
  * The index is a single document rather than a row per entry. At a 2 GB budget
  * and ~67 MB per converted frame that is about thirty entries, so one document

@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { beforeEach, describe, expect, it } from "@jest/globals";
+import { beforeEach, describe, expect, it } from "vitest";
 import { idbBlobStore } from "./raw-cache-idb";
 
 describe("the IndexedDB blob store", () => {

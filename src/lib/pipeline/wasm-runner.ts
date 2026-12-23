@@ -66,7 +66,8 @@ export type ModuleCompiler = (tool: string) => Promise<WebAssembly.Module>;
  *
  * The builds are `-sMODULARIZE=1 -sEXPORT_ES6=1`, so the default export is the
  * factory. Only usable where dynamic `import()` of a URL works, which is the
- * browser and the Tauri webview but not Jest -- tests inject their own loader.
+ * browser and the Tauri webview but not the unit tests, which inject
+ * their own loader.
  *
  * The browser's own failure for a bad dynamic import is "Importing a module
  * script failed", with no indication of which module or why. Since the module

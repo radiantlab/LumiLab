@@ -7,7 +7,7 @@
  * and nothing else checks that the TypeScript port reproduces them exactly.
  */
 
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import type { LuminanceArgs } from "./stages";
 import {
   basename,

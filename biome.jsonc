@@ -110,12 +110,12 @@
     {
       // Unit tests.
       //
-      //  - useImportsFirst. `jest.mock` calls come before the import of the
-      //    module under test on purpose; that order is the documented one.
+      //  - useImportsFirst. `vi.mock` calls sit above the import of the
+      //    module under test, which is the order they run in once hoisted.
       //  - useThisInClassMethods. The classes here stub browser APIs jsdom
       //    lacks (ResizeObserver, Worker). An empty `disconnect()` has no use
       //    for `this` and still has to be an instance method.
-      "includes": ["__tests__/**", "src/**/*.test.ts", "jest.setup.js"],
+      "includes": ["__tests__/**", "src/**/*.test.ts", "vitest.setup.ts"],
       "linter": {
         "rules": {
           "style": {

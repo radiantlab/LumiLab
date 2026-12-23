@@ -7,7 +7,7 @@
  * university email address, in every calibrated picture the tool produced.
  */
 
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { sanitizeSources } from "./source-paths";
 import type { PipelineParams } from "./types";
 

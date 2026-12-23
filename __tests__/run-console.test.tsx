@@ -1,7 +1,7 @@
-import { describe, expect, it } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
-jest.mock("../src/app/pipeline-status-context", () => ({
+vi.mock("../src/app/pipeline-status-context", () => ({
   usePipelineStatus: () => ({
     clearLog: () => undefined,
     lastEmittedOutput: { path: "/out/2026-07-27.hdr" },
@@ -27,11 +27,9 @@ jest.mock("../src/app/pipeline-status-context", () => ({
   }),
 }));
 
-jest.mock("next/navigation", () => ({
+vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => undefined }),
 }));
-
-declare const jest: typeof import("@jest/globals").jest;
 
 const SET_LINE = /Set 1 of 3/;
 

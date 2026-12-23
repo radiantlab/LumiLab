@@ -2,8 +2,8 @@
  * The one file that touches `navigator.storage` for the persistent RAW cache.
  *
  * `raw-cache.ts` stays free of it deliberately -- the same reason it never
- * names OPFS or IndexedDB directly: `navigator.storage` does not exist under
- * Jest, so anything that calls it lives here and is injected into the tier
+ * names OPFS or IndexedDB directly: `navigator.storage` does not exist in
+ * jsdom, so anything that calls it lives here and is injected into the tier
  * as a function, the same seam `BlobStore` already establishes for the blobs
  * themselves.
  */

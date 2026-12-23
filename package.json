@@ -13,7 +13,7 @@
     "prepare": "lefthook install || true",
     "start": "next start",
     "tauri": "tauri",
-    "test": "jest",
+    "test": "vitest run",
     "test:e2e:desktop": "npm --prefix e2e-tests test",
     "test:e2e:watch": "npm --prefix e2e-tests run test:watch",
     "test:e2e:web": "npm run build && npm --prefix e2e-web test",
@@ -24,10 +24,7 @@
   },
   "overrides": {
     "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0",
-    "glob": "^14.0.9",
-    "minimatch": "^11.0.22",
-    "parse5": "^8.1.1"
+    "@types/react-dom": "19.3.0"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
@@ -79,7 +76,6 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
-    "@jest/globals": "^30.5.2",
     "@simbathesailor/use-what-changed": "^2.0.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tauri-apps/cli": "^2.13.1",
@@ -91,12 +87,13 @@
     "@types/react-dom": "19.3.0",
     "@types/three": "^0.188.0",
     "fake-indexeddb": "^6.2.9",
-    "jest": "^30.5.2",
-    "jest-environment-jsdom": "^30.5.2",
+    "jsdom": "^31.3.0",
     "lefthook": "2.3.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "ultracite": "^8.4.1",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
     "yaml": "^2.9.1"
   },
   "engines": {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import type { Preset, PresetSourceIo } from "../src/lib/presets";
 import { changedSources, sha256Hex } from "../src/lib/presets";
 

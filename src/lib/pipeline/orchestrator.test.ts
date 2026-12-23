@@ -7,7 +7,7 @@
  * the port.
  */
 
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { isRawImage, runPipeline } from "./orchestrator";
 import type {
   PipelineParams,

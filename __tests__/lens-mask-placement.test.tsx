@@ -1,11 +1,6 @@
-import { describe, expect, it } from "@jest/globals";
-
-// jest.mock must be hoisted above the imports below, which the SWC transform
-// only does for the global binding, not one imported from @jest/globals.
-declare const jest: typeof import("@jest/globals").jest;
-
 import { act, render } from "@testing-library/react";
 import { motionValue } from "motion/react";
+import { describe, expect, it, vi } from "vitest";
 
 // The component resolves image dimensions asynchronously; the test only cares
 // about the placement maths, so the metadata is supplied directly.
@@ -15,11 +10,11 @@ const IMAGE_HEIGHT = 3744;
 // scaling factor something other than 1 and exposes the sync direction bug.
 const PREVIEW_WIDTH = IMAGE_WIDTH / 6;
 
-// Self-contained factory: jest.mock is hoisted above the consts above, and the
+// Self-contained factory: vi.mock is hoisted above the consts above, and the
 // static import below triggers it while they are still in the temporal dead
 // zone. The promise is created once inside the factory because the component
 // passes it to use(), and a fresh promise per render would suspend forever.
-jest.mock("@/lib/generic-image-metadata", () => {
+vi.mock("@/lib/generic-image-metadata", () => {
   const metadata = Promise.resolve({ size: [5616, 3744] });
   return { useGenericImageMetadata: () => metadata };
 });
