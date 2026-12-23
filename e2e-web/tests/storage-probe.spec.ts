@@ -24,6 +24,10 @@
  * bytes cannot tell you whether it can write 67 MB in one call or eight, so a
  * trivial control write now runs first and gates how the rest of the report
  * is read -- see the assertions at the bottom.
+ *
+ * Newer Playwright WebKit builds expose `getDirectory` and then reject that
+ * control write every time, on CI and on macOS (#282). The app never touches
+ * OPFS, so a failed control write is annotated on the test, not failed.
  */
 import { expect, test } from "@playwright/test";
 
@@ -300,21 +304,23 @@ test("OPFS and IndexedDB accept a converted-frame-sized blob", async ({
   // -- but the printed report above keeps it visible so a host that gains
   // OPFS later shows up in the log.
   if (report.opfsAvailable) {
-    // Checked before the OPFS assertion below, deliberately: if this one
-    // fails, it should be the assertion that fails, so the report reads as
-    // "this run is inconclusive" rather than "OPFS is broken here" -- the
-    // exact conflation that produced a wrong finding on the first pass
-    // through this spec.
-    expect(
-      report.controlOk,
-      `host-level OPFS control write must succeed before the numbers below mean anything about OPFS (control error: ${report.controlError}). A failure here means this run is inconclusive, not a negative finding -- retry on an unloaded host.`
-    ).toBe(true);
+    // A control write that raises makes the OPFS numbers above meaningless,
+    // not negative, so it is recorded as an annotation and nothing else about
+    // OPFS is asserted for this run.
+    if (report.controlError !== undefined) {
+      test.info().annotations.push({
+        description: `OPFS is exposed but the 4-byte control write failed: ${report.controlError}`,
+        type: "opfs-unusable",
+      });
+      return;
+    }
 
-    // An engine that claims OPFS and then corrupts data is a real finding
-    // worth failing on -- only OPFS's *absence* is non-fatal now. A raised
-    // error (the memory-pressure case the module docstring describes) is not
-    // asserted directly: `controlOk` above already turned that run
-    // inconclusive rather than a pass or a fail.
+    // An engine that accepts a write and then corrupts it is a real finding
+    // worth failing on. A raised error is not: it is in the printed report,
+    // and nothing in the app depends on OPFS accepting the write.
+    expect(report.controlOk, "OPFS control bytes read back identical").toBe(
+      true
+    );
     if (report.opfsError === undefined) {
       expect(report.opfsRoundTrips, "OPFS bytes read back identical").toBe(
         true
