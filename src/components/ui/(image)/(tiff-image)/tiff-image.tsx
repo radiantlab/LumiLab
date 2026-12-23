@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useTiffBytes } from "./use-tiff-bytes";
 import { Spinner } from "@/components/ui/spinner";

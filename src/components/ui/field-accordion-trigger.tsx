@@ -1,5 +1,3 @@
-"use client";
-
 import type { ComponentProps } from "react";
 import { useMemo } from "react";
 import type { FieldPath } from "react-hook-form";

@@ -1,5 +1,3 @@
-"use client";
-
 import type { Control, FieldValues, Path } from "react-hook-form";
 import { useController } from "react-hook-form";
 import type { ButtonProps } from "@/components/ui/button";

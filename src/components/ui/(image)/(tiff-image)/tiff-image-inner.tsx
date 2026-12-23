@@ -1,5 +1,3 @@
-"use client";
-
 import { use, useEffect, useRef } from "react";
 import type { TiffDecodeResponse } from "@/lib/tiff-worker.types";
 

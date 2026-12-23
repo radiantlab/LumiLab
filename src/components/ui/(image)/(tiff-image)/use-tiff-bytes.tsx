@@ -1,5 +1,3 @@
-"use client";
-
 import { useMemo } from "react";
 import { tauriRawIo } from "@/lib/host/raw-io";
 import { rawToTiff } from "@/lib/raw-preview";

@@ -1,5 +1,3 @@
-"use client";
-
 import { LocateFixed, SquareX } from "lucide-react";
 import { parseAsString, useQueryState } from "nuqs";
 import {

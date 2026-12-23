@@ -1,5 +1,3 @@
-"use client";
-
 import type { MotionValue } from "motion/react";
 import { Suspense, use, useId, useState } from "react";
 import { GenericImage } from "@/components/ui/(image)/generic-image";

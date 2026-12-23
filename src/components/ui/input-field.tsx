@@ -1,5 +1,3 @@
-"use client";
-
 import type { ChangeEventHandler, ComponentProps, ReactNode } from "react";
 import { useCallback } from "react";
 import type {

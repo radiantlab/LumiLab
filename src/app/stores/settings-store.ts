@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Settings store module for the LumiLab.
  *

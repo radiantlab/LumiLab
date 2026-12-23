@@ -6,7 +6,6 @@
  * directory. It used to guess where Radiance had been installed as well; the
  * pipeline is WebAssembly now, so there is nothing to locate.
  */
-"use client";
 
 import type React from "react";
 import { useEffect } from "react";

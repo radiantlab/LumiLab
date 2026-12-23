@@ -1,5 +1,3 @@
-"use client";
-
 import { MoreHorizontal } from "lucide-react";
 import { useCallback, useEffect, useId, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";

@@ -1,5 +1,3 @@
-"use client";
-
 import { max as getMaxValue, scaleBand, scaleLinear } from "d3";
 import {
   SquareArrowOutDownRight,

@@ -6,7 +6,6 @@
  * live on the Settings page, which also reports the versions of the
  * image-processing tools.
  */
-"use client";
 
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";

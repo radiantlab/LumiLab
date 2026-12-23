@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Cycles light, dark and system.
  *

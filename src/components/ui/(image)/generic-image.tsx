@@ -1,5 +1,3 @@
-"use client";
-
 import path from "path";
 import { useEffect, useState } from "react";
 import { imageSrc } from "@/lib/host/image-src";
