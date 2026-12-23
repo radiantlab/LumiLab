@@ -212,7 +212,13 @@ export async function pickOutputDirectory(
     return null;
   }
   const { open } = await import("@tauri-apps/plugin-dialog");
-  const chosen = await open({ directory: true, multiple: false, title });
+  const chosen = await open({
+    directory: true,
+    multiple: false,
+    // A failed run writes its trace into a subfolder.
+    recursive: true,
+    title,
+  });
   return typeof chosen === "string" ? chosen : null;
 }
 

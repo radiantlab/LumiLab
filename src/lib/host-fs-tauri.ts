@@ -12,14 +12,19 @@
  */
 
 import { isTauri } from "./host/env";
+import { withFileAccess } from "./host/folder-access";
 import { isVirtualPath, readVirtual, virtualExists } from "./vfs";
 
+/**
+ * Reads a file, opening a folder dialog if the app may not reach it yet.
+ * `anyFileExists` never does: it runs in the background and while typing.
+ */
 export async function readAnyFile(path: string): Promise<Uint8Array> {
   if (isVirtualPath(path) || !isTauri()) {
     return await readVirtual(path);
   }
   const { readFile } = await import("@tauri-apps/plugin-fs");
-  return await readFile(path);
+  return await withFileAccess(path, () => readFile(path));
 }
 
 export async function anyFileExists(path: string): Promise<boolean> {

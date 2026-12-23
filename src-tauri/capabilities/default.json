@@ -8,19 +8,31 @@
     "core:default",
     "core:app:allow-app-show",
     "core:app:allow-app-hide",
-    "fs:default",
-    "fs:allow-read-file",
+    "fs:deny-default",
     "fs:allow-write-file",
     "fs:allow-write-text-file",
     "fs:allow-read-dir",
-    "fs:allow-copy-file",
     "fs:allow-mkdir",
-    "fs:allow-remove",
-    "fs:allow-exists",
     "fs:allow-stat",
     {
+      "identifier": "fs:allow-exists",
+      "allow": ["$APPCONFIG/history/runs.json", "$APPCONFIG/presets/**"]
+    },
+    {
+      "identifier": "fs:allow-read-file",
+      "allow": ["$APPCONFIG/presets/**"]
+    },
+    {
+      "identifier": "fs:allow-read-text-file",
+      "allow": [
+        "$APPCONFIG/history/runs.json",
+        "$APPCONFIG/presets/presets.json"
+      ]
+    },
+    {
       "identifier": "fs:scope",
-      "allow": ["**"]
+      "allow": ["$DOCUMENT/LumiLab", "$DOCUMENT/LumiLab/**"],
+      "deny": ["$APPDATA/.persisted-scope", "$APPDATA/.persisted-scope-asset"]
     },
     "dialog:default",
     "dialog:allow-open",

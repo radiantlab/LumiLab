@@ -64,7 +64,9 @@ import {
 } from "@/components/ui/tooltip";
 import { useGenericImageMetadata } from "@/lib/generic-image-metadata";
 import { isTauri } from "@/lib/host/env";
+import { requestFileAccess } from "@/lib/host/folder-access";
 import { revealFile } from "@/lib/host/reveal";
+import { TRACE_FOLDER } from "@/lib/host/save";
 import { appendRun, classifyOutcome } from "@/lib/run-history";
 import { useMotionValueFormState } from "@/lib/use-motion-value-form-state";
 import { usePipelineStatus } from "../pipeline-status-context";
@@ -208,7 +210,7 @@ async function writePipelineTrace(
   const { mkdir, writeTextFile } = await import("@tauri-apps/plugin-fs");
   const createdAt = new Date().toISOString();
   const baseDir = outputPath || (await join(await documentDir(), "LumiLab"));
-  const traceDir = await join(baseDir, "pipeline-traces");
+  const traceDir = await join(baseDir, TRACE_FOLDER);
   await mkdir(traceDir, { recursive: true });
   const safeTimestamp = createdAt.replace(/[:.]/g, "-");
   const tracePath = await join(
@@ -354,252 +356,290 @@ export default function Home() {
     );
   }, [inputSetIssueResetKey]);
 
+  // Before validation rather than inside it. The file inputs validate by
+  // looking at the path, on every keystroke once a submit has failed, and a
+  // folder dialog must not open while someone is typing.
+  //
+  // The ref is for Linux, where a folder dialog does not block the window and
+  // Generate could be pressed again behind it. It is held until the submit
+  // settles, because the output folder is asked for in there.
+  const submittingRef = useRef(false);
+  const afterFileAccess =
+    (submit: (event: React.FormEvent<HTMLFormElement>) => Promise<void>) =>
+    async (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (submittingRef.current) {
+        return;
+      }
+      const { cameraResponseLocation: response, correctionFiles } =
+        form.getValues();
+      const paths = [response, ...Object.values(correctionFiles)].filter(
+        (path): path is string => Boolean(path)
+      );
+      submittingRef.current = true;
+      try {
+        for (const problem of await requestFileAccess(paths)) {
+          toast.error(problem);
+        }
+        await submit(event);
+      } finally {
+        submittingRef.current = false;
+      }
+    };
+
   return (
     <PipelineConfigProvider form={form}>
       <form
         className="flex h-full w-full divide-x overflow-auto"
-        onSubmit={form.handleSubmit(
-          async (data) => {
-            console.log("configForm submitted", data);
+        onSubmit={afterFileAccess(
+          form.handleSubmit(
+            async (data) => {
+              console.log("configForm submitted", data);
 
-            const startedAt = new Date().toISOString();
-            // The log still holds the previous run's transcript at this point,
-            // since clearLog only runs once the checks have passed.
-            const logAtSubmit = logRef.current.length;
-            const toolSettings = { outputPath: settings.outputPath };
+              const startedAt = new Date().toISOString();
+              // The log still holds the previous run's transcript at this point,
+              // since clearLog only runs once the checks have passed.
+              const logAtSubmit = logRef.current.length;
+              const toolSettings = { outputPath: settings.outputPath };
 
-            // Every attempt is recorded, including ones turned away before the
-            // backend ran: those are the ones worth looking back at when an
-            // evening's work produced nothing. Storage failures are swallowed
-            // so history can never break a run. One record per set, and
-            // `startedAt` is the batch's, so a night's work groups together on
-            // the Runs page while the position keeps the ids distinct.
-            const recordAttempt = (
-              failure: string | null,
-              outputPaths: string[],
-              files: string[],
-              setName: string,
-              position: number,
-              logFrom: number
-            ) => {
-              // Sliced for the same reason the outputs are: the transcript runs
-              // for the whole batch, and a record that carried all of it would
-              // let an earlier set's error classify this one as a warning.
-              const runLog = logRef.current.slice(logFrom);
-              return appendRun({
-                finishedAt: new Date().toISOString(),
-                id: `${startedAt}-${position}`,
-                inputs: buildPipelineParams(
-                  data,
-                  toolSettings,
-                  files,
-                  setName
-                ) as unknown as Record<string, unknown>,
-                log: runLog,
-                outcome: classifyOutcome(runLog, failure),
-                outputs: outputPaths,
-                presetName: null,
-                reason: failure,
-                startedAt,
-              }).catch(() => undefined);
-            };
+              // Every attempt is recorded, including ones turned away before the
+              // backend ran: those are the ones worth looking back at when an
+              // evening's work produced nothing. Storage failures are swallowed
+              // so history can never break a run. One record per set, and
+              // `startedAt` is the batch's, so a night's work groups together on
+              // the Runs page while the position keeps the ids distinct.
+              const recordAttempt = (
+                failure: string | null,
+                outputPaths: string[],
+                files: string[],
+                setName: string,
+                position: number,
+                logFrom: number
+              ) => {
+                // Sliced for the same reason the outputs are: the transcript runs
+                // for the whole batch, and a record that carried all of it would
+                // let an earlier set's error classify this one as a warning.
+                const runLog = logRef.current.slice(logFrom);
+                return appendRun({
+                  finishedAt: new Date().toISOString(),
+                  id: `${startedAt}-${position}`,
+                  inputs: buildPipelineParams(
+                    data,
+                    toolSettings,
+                    files,
+                    setName
+                  ) as unknown as Record<string, unknown>,
+                  log: runLog,
+                  outcome: classifyOutcome(runLog, failure),
+                  outputs: outputPaths,
+                  presetName: null,
+                  reason: failure,
+                  startedAt,
+                }).catch(() => undefined);
+              };
 
-            // Reports one set's failure against that set, and only that set.
-            // The batch carries on, so nothing here may tear down the progress
-            // UI or clear another set's annotation.
-            const reportSetFailure = async (
-              error: unknown,
-              position: number,
-              params: Record<string, unknown>
-            ) => {
-              const knownHdrgenIssue = getKnownHdrgenIssue(error);
-              if (knownHdrgenIssue) {
-                // Keyed by array index, because that is how ImageMatrixInput
-                // maps its rows. The only place a position is converted.
-                setImageSetIssues((issues) => ({
-                  ...issues,
-                  [position - 1]: knownHdrgenIssue,
-                }));
-                toast.error("HDRGen could not merge the selected image set.", {
+              // Reports one set's failure against that set, and only that set.
+              // The batch carries on, so nothing here may tear down the progress
+              // UI or clear another set's annotation.
+              const reportSetFailure = async (
+                error: unknown,
+                position: number,
+                params: Record<string, unknown>
+              ) => {
+                const knownHdrgenIssue = getKnownHdrgenIssue(error);
+                if (knownHdrgenIssue) {
+                  // Keyed by array index, because that is how ImageMatrixInput
+                  // maps its rows. The only place a position is converted.
+                  setImageSetIssues((issues) => ({
+                    ...issues,
+                    [position - 1]: knownHdrgenIssue,
+                  }));
+                  toast.error(
+                    "HDRGen could not merge the selected image set.",
+                    {
+                      icon: (
+                        <AlertTriangle className="size-4 text-destructive" />
+                      ),
+                    }
+                  );
+                  return;
+                }
+
+                let tracePath: string | null = null;
+                try {
+                  tracePath = await writePipelineTrace(
+                    params,
+                    error,
+                    settings.outputPath
+                  );
+                } catch (traceError) {
+                  toast.error(`Failed to write pipeline trace: ${traceError}`);
+                }
+                const toastMessage = tracePath
+                  ? "Pipeline failed. Trace saved. (Send this file to a maintainer)"
+                  : "Pipeline failed. Trace could not be saved.";
+                toast.error(toastMessage, {
+                  action: tracePath
+                    ? {
+                        label: "Show in folder",
+                        onClick: () =>
+                          toast.promise(revealFile(tracePath), {
+                            error: "Failed to reveal in folder",
+                            loading: "Revealing in folder...",
+                            success: "Revealed in folder",
+                          }),
+                      }
+                    : undefined,
                   icon: <AlertTriangle className="size-4 text-destructive" />,
                 });
+              };
+
+              // Undefined until an image is selected, in which case there are no
+              // dimensions to check the mask against yet.
+              //
+              const maskSize = (await maskPreviewMetadata)?.size ?? null;
+              // Runs once, against the global configuration, because that is
+              // what every set is run with. Deliberately not per set: the mask
+              // is checked against the selected preview image only, and
+              // validating each set's own dimensions is separate work.
+              // Includes the output folder, checked before the work rather than
+              // after it. A missing folder used to surface as a raw filesystem
+              // error once every stage had already run, throwing away the whole
+              // pipeline and saying nothing about which folder was wrong.
+              const problem = await describeRunProblem(
+                data,
+                maskSize,
+                settings.outputPath
+              );
+              if (problem) {
+                toast.error(problem);
+                await recordAttempt(problem, [], [], "", 1, logAtSubmit);
                 return;
               }
 
-              let tracePath: string | null = null;
-              try {
-                tracePath = await writePipelineTrace(
-                  params,
-                  error,
-                  settings.outputPath
+              const sets = data.inputSets;
+              if (sets.length === 0) {
+                await recordAttempt(
+                  "No image set selected.",
+                  [],
+                  [],
+                  "",
+                  1,
+                  logAtSubmit
                 );
-              } catch (traceError) {
-                toast.error(`Failed to write pipeline trace: ${traceError}`);
+                return;
               }
-              const toastMessage = tracePath
-                ? "Pipeline failed. Trace saved. (Send this file to a maintainer)"
-                : "Pipeline failed. Trace could not be saved.";
-              toast.error(toastMessage, {
-                action: tracePath
-                  ? {
-                      label: "Show in folder",
-                      onClick: () =>
-                        toast.promise(revealFile(tracePath), {
-                          error: "Failed to reveal in folder",
-                          loading: "Revealing in folder...",
-                          success: "Revealed in folder",
-                        }),
+
+              // The only check that asks rather than refuses. Skipping a
+              // calibration file is a legitimate choice, and so is applying one
+              // set of settings to ten directories; both are worth stating and
+              // neither is worth blocking.
+              const unsupplied = unsuppliedCalibrationFiles(data);
+              const confirmation = describeRunConfirmation(
+                sets.length,
+                unsupplied
+              );
+              if (confirmation && !(await confirmRun(confirmation))) {
+                await recordAttempt(
+                  unsupplied.length > 0
+                    ? `Cancelled: ${unsupplied.join(", ")} not uploaded.`
+                    : "Cancelled before starting.",
+                  [],
+                  [],
+                  "",
+                  1,
+                  logAtSubmit
+                );
+                return;
+              }
+
+              setImageSetIssues({});
+              setProgressVisible(true);
+              // A new run starts a fresh transcript. Called once, not per set:
+              // it also resets the output paths the records are built from, and
+              // the console shows the whole batch.
+              clearLog();
+              // clearLog empties the outputs ref synchronously but the log ref
+              // only catches up on the next commit, and the first set's baseline
+              // is read in this same tick. Reset it here so the slice starts at
+              // zero rather than at the previous run's length.
+              logRef.current = [];
+              setConsoleOpen(true);
+              stopRequestedRef.current = false;
+              setStopRequested(false);
+              setBatchInFlight(true);
+
+              try {
+                const summary = await runBatch({
+                  onBeginSet: ({ position, set, total }: SetPosition) =>
+                    beginSet(position, total, set.name),
+                  runSet: async ({ position, set }: SetPosition) => {
+                    // The outputs and the transcript both accumulate across the
+                    // whole run, so a set's own are the ones appended while it
+                    // was running.
+                    const outputsBefore = getOutputs().length;
+                    const logBefore = logRef.current.length;
+                    const params = buildPipelineParams(
+                      data,
+                      toolSettings,
+                      set.files,
+                      set.name
+                    );
+                    try {
+                      await runWasmPipeline({
+                        params,
+                        shouldStop: () => stopRequestedRef.current,
+                      });
+                      await recordAttempt(
+                        null,
+                        getOutputs().slice(outputsBefore),
+                        set.files,
+                        set.name,
+                        position,
+                        logBefore
+                      );
+                    } catch (error) {
+                      // Normally empty: the backend announces an output only
+                      // after copying it, so a set that failed has none. Sliced
+                      // anyway rather than hardcoded, so a stage that does
+                      // produce a file before failing is still attributed to
+                      // this set.
+                      await recordAttempt(
+                        String(error),
+                        getOutputs().slice(outputsBefore),
+                        set.files,
+                        set.name,
+                        position,
+                        logBefore
+                      );
+                      await reportSetFailure(error, position, params);
+                      // Rethrown so the loop counts this set as failed. It does
+                      // not stop the queue.
+                      throw error;
                     }
-                  : undefined,
-                icon: <AlertTriangle className="size-4 text-destructive" />,
-              });
-            };
+                  },
+                  sets,
+                  shouldStop: () => stopRequestedRef.current,
+                });
 
-            // Undefined until an image is selected, in which case there are no
-            // dimensions to check the mask against yet.
-            //
-            const maskSize = (await maskPreviewMetadata)?.size ?? null;
-            // Runs once, against the global configuration, because that is
-            // what every set is run with. Deliberately not per set: the mask
-            // is checked against the selected preview image only, and
-            // validating each set's own dimensions is separate work.
-            // Includes the output folder, checked before the work rather than
-            // after it. A missing folder used to surface as a raw filesystem
-            // error once every stage had already run, throwing away the whole
-            // pipeline and saying nothing about which folder was wrong.
-            const problem = await describeRunProblem(
-              data,
-              maskSize,
-              settings.outputPath
-            );
-            if (problem) {
-              toast.error(problem);
-              await recordAttempt(problem, [], [], "", 1, logAtSubmit);
-              return;
-            }
-
-            const sets = data.inputSets;
-            if (sets.length === 0) {
-              await recordAttempt(
-                "No image set selected.",
-                [],
-                [],
-                "",
-                1,
-                logAtSubmit
-              );
-              return;
-            }
-
-            // The only check that asks rather than refuses. Skipping a
-            // calibration file is a legitimate choice, and so is applying one
-            // set of settings to ten directories; both are worth stating and
-            // neither is worth blocking.
-            const unsupplied = unsuppliedCalibrationFiles(data);
-            const confirmation = describeRunConfirmation(
-              sets.length,
-              unsupplied
-            );
-            if (confirmation && !(await confirmRun(confirmation))) {
-              await recordAttempt(
-                unsupplied.length > 0
-                  ? `Cancelled: ${unsupplied.join(", ")} not uploaded.`
-                  : "Cancelled before starting.",
-                [],
-                [],
-                "",
-                1,
-                logAtSubmit
-              );
-              return;
-            }
-
-            setImageSetIssues({});
-            setProgressVisible(true);
-            // A new run starts a fresh transcript. Called once, not per set:
-            // it also resets the output paths the records are built from, and
-            // the console shows the whole batch.
-            clearLog();
-            // clearLog empties the outputs ref synchronously but the log ref
-            // only catches up on the next commit, and the first set's baseline
-            // is read in this same tick. Reset it here so the slice starts at
-            // zero rather than at the previous run's length.
-            logRef.current = [];
-            setConsoleOpen(true);
-            stopRequestedRef.current = false;
-            setStopRequested(false);
-            setBatchInFlight(true);
-
-            try {
-              const summary = await runBatch({
-                onBeginSet: ({ position, set, total }: SetPosition) =>
-                  beginSet(position, total, set.name),
-                runSet: async ({ position, set }: SetPosition) => {
-                  // The outputs and the transcript both accumulate across the
-                  // whole run, so a set's own are the ones appended while it
-                  // was running.
-                  const outputsBefore = getOutputs().length;
-                  const logBefore = logRef.current.length;
-                  const params = buildPipelineParams(
-                    data,
-                    toolSettings,
-                    set.files,
-                    set.name
-                  );
-                  try {
-                    await runWasmPipeline({
-                      params,
-                      shouldStop: () => stopRequestedRef.current,
-                    });
-                    await recordAttempt(
-                      null,
-                      getOutputs().slice(outputsBefore),
-                      set.files,
-                      set.name,
-                      position,
-                      logBefore
-                    );
-                  } catch (error) {
-                    // Normally empty: the backend announces an output only
-                    // after copying it, so a set that failed has none. Sliced
-                    // anyway rather than hardcoded, so a stage that does
-                    // produce a file before failing is still attributed to
-                    // this set.
-                    await recordAttempt(
-                      String(error),
-                      getOutputs().slice(outputsBefore),
-                      set.files,
-                      set.name,
-                      position,
-                      logBefore
-                    );
-                    await reportSetFailure(error, position, params);
-                    // Rethrown so the loop counts this set as failed. It does
-                    // not stop the queue.
-                    throw error;
+                const message = describeBatchSummary(summary);
+                if (message) {
+                  if (summary.failed > 0 || summary.skipped > 0) {
+                    toast.warning(message);
+                  } else {
+                    toast.success(message);
                   }
-                },
-                sets,
-                shouldStop: () => stopRequestedRef.current,
-              });
-
-              const message = describeBatchSummary(summary);
-              if (message) {
-                if (summary.failed > 0 || summary.skipped > 0) {
-                  toast.warning(message);
-                } else {
-                  toast.success(message);
                 }
+              } finally {
+                // In a finally so that anything escaping runBatch cannot strand
+                // the progress UI with Dismiss disabled and no way back.
+                setBatchInFlight(false);
               }
-            } finally {
-              // In a finally so that anything escaping runBatch cannot strand
-              // the progress UI with Dismiss disabled and no way back.
-              setBatchInFlight(false);
+            },
+            (errors) => {
+              console.log("form errors", errors);
             }
-          },
-          (errors) => {
-            console.log("form errors", errors);
-          }
+          )
         )}
       >
         <ResizablePanelGroup orientation="horizontal">
