@@ -1,12 +1,12 @@
-# The Linux packages every Tauri job needs, for ci-desktop and release.
+# The Linux packages the Tauri jobs need between them, for ci-desktop and release.
 #
 # The Azure mirror the runners use sometimes trickles at 100 to 300 kB/s. apt's
 # own timeout only fires on silence, so the download is held to a wall clock
-# here and retried from another mirror. Only the download is ever killed: the
-# install runs after it, with every package already on disk.
+# here and retried from another mirror. Those limits never touch the install,
+# which runs after the download with every package already on disk.
 #
 # Callers set `timeout-minutes`, because a step in a composite action cannot.
-# Keep it above the 6 minutes the attempts below add up to, plus the install.
+# Keep it well above the 6 minutes or so the attempts below add up to.
 
 name: Install Linux system dependencies
 description: Install the packages Tauri builds and tests need on an Ubuntu runner
@@ -21,7 +21,7 @@ runs:
   steps:
     # What apt picks depends on what the image already has, so the image version
     # is part of the key. On a hit nothing below touches a mirror.
-    - id: paths
+    - id: vars
       shell: bash
       run: |
         {
@@ -33,15 +33,15 @@ runs:
       if: inputs.cache == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        key: ${{ steps.paths.outputs.key }}
+        key: ${{ steps.vars.outputs.key }}
         # Not the directory: apt leaves a lock and a partial/ in it that only
         # root can read.
-        path: ${{ steps.paths.outputs.debs }}/*.deb
+        path: ${{ steps.vars.outputs.debs }}/*.deb
 
     - if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       env:
-        DEBS: ${{ steps.paths.outputs.debs }}
+        DEBS: ${{ steps.vars.outputs.debs }}
         # webkit2gtk 4.1 is the Tauri v2 one. xvfb is for the end-to-end job and
         # already on the image, so it costs the others nothing.
         PACKAGES: libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xvfb
@@ -54,19 +54,23 @@ runs:
         # A killed attempt keeps the packages it finished, so the first limit
         # can be short and the next attempt only fetches the rest.
         attempt() {
-          sudo cp "$RUNNER_TEMP/$2" "$mirrors"
-          sudo timeout --kill-after=10 "$1" sh -c "apt-get update &&
-            apt-get install -y --download-only -o Dir::Cache::Archives='$DEBS' $PACKAGES"
+          sudo cp "$RUNNER_TEMP/$2" "$mirrors" &&
+            sudo timeout --kill-after=10 "$1" sh -c "apt-get update &&
+              apt-get install -y --download-only -o Dir::Cache::Archives='$DEBS' $PACKAGES"
         }
         attempt 60 apt-mirrors.txt ||
-          { echo "::warning::apt download failed or passed 60 s, trying archive.ubuntu.com"
+          { echo "::warning::apt download failed or was too slow, trying archive.ubuntu.com"
             attempt 120 apt-mirrors-fallback.txt; } ||
-          { echo "::warning::archive.ubuntu.com failed or passed 120 s, trying the default mirrors again"
+          { echo "::warning::archive.ubuntu.com failed or was too slow, trying the default mirrors again"
             attempt 180 apt-mirrors.txt; } ||
-          { echo "::error::no mirror delivered the Linux packages in 6 minutes"
+          { echo "::error::no mirror delivered the Linux packages"
             exit 1; }
+
+        # Mirrors out of step can leave two versions of a package behind. Drop
+        # the one the current lists do not offer.
+        sudo apt-get autoclean -o Dir::Cache::Archives="$DEBS"
 
     - shell: bash
       env:
-        DEBS: ${{ steps.paths.outputs.debs }}
-      run: sudo apt-get install -y -o Dir::Cache::Archives="$DEBS" "$DEBS"/*.deb
+        DEBS: ${{ steps.vars.outputs.debs }}
+      run: sudo apt-get install -y --no-download -o Dir::Cache::Archives="$DEBS" "$DEBS"/*.deb
