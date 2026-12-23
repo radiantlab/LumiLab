@@ -55,8 +55,9 @@ updates:
         patterns: ["*"]
 
   # Keeps the SHA-pinned actions current, with the version in the comment.
+  # "/" covers only the workflows, not the composite actions.
   - package-ecosystem: github-actions
-    directory: "/"
+    directories: ["/", "/.github/actions/*"]
     schedule:
       interval: weekly
     cooldown:
