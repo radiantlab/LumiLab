@@ -5,8 +5,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { $, browser } from "@wdio/globals";
 import { after, describe, it } from "mocha";
+import { dispatchDrop } from "../dispatch-drop.js";
 
-const E2E_DROP_EVENT = "__lumilab_e2e_drop__";
 const jpegInputDirectory = fileURLToPath(
   new URL("../../../example/JPEG", import.meta.url)
 );
@@ -49,6 +49,7 @@ const lensInformationPath = fileURLToPath(
 const expectedJpegFileCount = readdirSync(jpegInputDirectory).filter(
   (fileName) => [".jpg", ".jpeg"].includes(path.extname(fileName).toLowerCase())
 ).length;
+// The prefix is the one `wdio.conf.js` lets the app reach.
 const tempOutputDirectory = mkdtempSync(path.join(os.tmpdir(), "lumilab-e2e-"));
 assert.deepEqual(
   readdirSync(tempOutputDirectory),
@@ -120,19 +121,6 @@ async function selectFirstPreviewImage() {
   });
 }
 
-async function dispatchDrop(targetId: string, paths: string[]) {
-  await browser.execute(
-    (eventName, detail) => {
-      window.dispatchEvent(new CustomEvent(eventName, { detail }));
-    },
-    E2E_DROP_EVENT,
-    {
-      paths,
-      targetId,
-    }
-  );
-}
-
 /**
  * Fills a controlled input so React actually hears about it.
  *
@@ -192,17 +180,16 @@ async function setTextInputValue(selector: string, value: string) {
 /**
  * The settings this suite found before it changed anything.
  *
- * The desktop app and this suite share one Tauri identifier, which is
- * deliberate -- renaming it would orphan every user's presets and history --
- * but it means they also share one `localStorage`. Writing an output folder
- * here therefore writes it into the real application on the developer's own
- * machine, and leaving it there points their installed build at a temporary
- * directory that will not exist next week.
+ * `wdio.conf.js` gives this build its own identifier, so an installed LumiLab
+ * does not see what is written here. On macOS `tauri dev` still does: WebKit
+ * files an unbundled app's storage under the name of its binary, and both run
+ * the same one. Leaving a temporary output folder there would break the next
+ * run in it.
  *
- * That is not hypothetical: a path from a run predating the LumiLab rename was
- * still in a released build's settings months later, and the first run after
- * it failed with `failed to open file at path: ... (os error 2)` once the whole
- * pipeline had already finished.
+ * That has happened to a released build, when the two shared an identifier: a
+ * path from a run predating the LumiLab rename was still in its settings months
+ * later, and the first run failed with `failed to open file at path: ... (os
+ * error 2)` once the whole pipeline had already finished.
  */
 let settingsBeforeSuite: string | null = null;
 
