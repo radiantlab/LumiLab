@@ -11,7 +11,6 @@
  *
  * The component manages the main workflow for generating HDR images using the Tauri backend.
  */
-"use client";
 
 import {
   AlertTriangle,

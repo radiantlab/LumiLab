@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { isTauri } from "@/lib/host/env";
 import { cn } from "@/lib/utils";

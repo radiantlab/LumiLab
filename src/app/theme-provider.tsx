@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Light and dark, following the system unless the user says otherwise.
  *

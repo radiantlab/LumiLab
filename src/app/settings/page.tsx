@@ -15,7 +15,6 @@
  * which persists to `localStorage` -- not through Tauri, so the same code path
  * serves both hosts.
  */
-"use client";
 
 import prettyBytes from "pretty-bytes";
 import type React from "react";

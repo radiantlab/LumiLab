@@ -1,5 +1,3 @@
-"use client";
-
 import { ArrowDownOnSquareStackIcon } from "@heroicons/react/24/solid";
 import path from "path";
 import { useCallback } from "react";

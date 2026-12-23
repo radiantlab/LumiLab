@@ -1,5 +1,3 @@
-"use client";
-
 import type { DialogFilter } from "@tauri-apps/plugin-dialog";
 import type {
   Control,
