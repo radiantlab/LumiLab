@@ -7,9 +7,8 @@
  * including both WebKits, so the persistent cache was built on IndexedDB
  * (`raw-cache-idb.ts`), and that is what this probe now guards: IndexedDB
  * failing is a real regression, OPFS being missing is not, because nothing
- * depends on it. OPFS is still measured and printed on every run -- see the
- * assertions at the bottom -- so a host that gains OPFS shows up in the CI
- * log.
+ * depends on it. OPFS is still measured and printed on every run, so a host
+ * that gains OPFS shows up in the CI log.
  *
  * A single 67 MB `write()` raised `UnknownError: ... out of memory` on
  * WebKit under a reported 1000 MB quota -- which only indicts OPFS itself if
@@ -325,10 +324,9 @@ test("OPFS and IndexedDB accept a converted-frame-sized blob", async ({
     expect(report.controlOk, "OPFS control bytes read back identical").toBe(
       true
     );
-    if (report.opfsError === undefined) {
-      expect(report.opfsRoundTrips, "OPFS bytes read back identical").toBe(
-        true
-      );
-    }
+    // Unset when the write raised, so only a wrong read-back is `false`.
+    expect(report.opfsRoundTrips, "OPFS bytes read back identical").not.toBe(
+      false
+    );
   }
 });
