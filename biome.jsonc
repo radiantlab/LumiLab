@@ -35,9 +35,9 @@
       },
       "style": {
         // Both rules ask for a rewrite of regexes that are correct as they
-        // are, most of them in the git and gh guards under .claude/hooks/
-        // and in scripts/. The `u` flag also changes what a pattern accepts,
-        // so this is a behaviour change to review on its own, not a lint fix.
+        // are, the git and gh guards under .claude/hooks/ among them. The
+        // `u` flag also changes what a pattern accepts, so this is a
+        // behaviour change to review on its own, not a lint fix.
         "useNamedCaptureGroup": "off",
         "useUnicodeRegex": "off"
       },
@@ -127,8 +127,10 @@
     },
     {
       // Wrappers that forward `htmlFor` through props, and Radix menu labels,
-      // which are group headings rather than form labels. The rule sees
-      // neither; the call sites are still checked.
+      // which are group headings rather than form labels; the rule can tell
+      // neither from a bare form label. Call sites of `Label` are still
+      // checked. Those of `FieldLabel` are not: ultracite's preset looks for
+      // components named `Label` only.
       "includes": [
         "src/components/ui/context-menu.tsx",
         "src/components/ui/dropdown-menu.tsx",
