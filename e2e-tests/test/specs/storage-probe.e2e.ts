@@ -15,6 +15,9 @@
  * `page.evaluate` to `browser.execute` because this suite drives the three
  * Tauri webviews (WKWebView, WebView2, WebKitGTK) that Playwright cannot
  * attach to -- see the module docstring in `e2e-web/playwright.config.ts`.
+ * One assertion differs: a failed control write still fails here, because the
+ * WebKit that rejects every OPFS write (#282) is Playwright's, not a webview
+ * the app ships in.
  *
  * The port is not a straight copy, though: `page.evaluate` awaits a returned
  * promise because it speaks CDP, but `browser.execute` speaks classic

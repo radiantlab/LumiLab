@@ -8,8 +8,8 @@
  * (`raw-cache-idb.ts`), and that is what this probe now guards: IndexedDB
  * failing is a real regression, OPFS being missing is not, because nothing
  * depends on it. OPFS is still measured and printed on every run -- see the
- * assertions at the bottom -- so a future host that gains OPFS shows up in
- * the CI log without this spec having to change again.
+ * assertions at the bottom -- so a host that gains OPFS shows up in the CI
+ * log.
  *
  * A single 67 MB `write()` raised `UnknownError: ... out of memory` on
  * WebKit under a reported 1000 MB quota -- which only indicts OPFS itself if
@@ -27,7 +27,7 @@
  *
  * Newer Playwright WebKit builds expose `getDirectory` and then reject that
  * control write every time, on CI and on macOS (#282). The app never touches
- * OPFS, so a failed control write is annotated on the test, not failed.
+ * OPFS, so a control check that raises is annotated on the test, not failed.
  */
 import { expect, test } from "@playwright/test";
 
@@ -79,7 +79,11 @@ test("OPFS and IndexedDB accept a converted-frame-sized blob", async ({
             await (await handle.getFile()).arrayBuffer()
           );
           out.controlOk = back.length === 4 && back[3] === 4;
-          await root.removeEntry("control.bin");
+          // Caught on its own: a failed cleanup says nothing about the write,
+          // and must not switch off the corruption checks below.
+          await root.removeEntry("control.bin").catch((error) => {
+            out.controlCleanupError = String(error);
+          });
         } catch (error) {
           out.controlOk = false;
           out.controlError = String(error);
@@ -298,18 +302,18 @@ test("OPFS and IndexedDB accept a converted-frame-sized blob", async ({
     true
   );
 
-  // OPFS is recorded, not required: absence is the expected, already-
-  // investigated state on WebKit and WebKitGTK, not a build-breaking finding.
+  // OPFS is recorded, not required: neither an engine without it nor one that
+  // exposes it and refuses to write is a build-breaking finding.
   // `opfsAvailable` is deliberately not asserted -- see the module docstring
   // -- but the printed report above keeps it visible so a host that gains
   // OPFS later shows up in the log.
   if (report.opfsAvailable) {
-    // A control write that raises makes the OPFS numbers above meaningless,
+    // A control check that raises makes the OPFS numbers above meaningless,
     // not negative, so it is recorded as an annotation and nothing else about
     // OPFS is asserted for this run.
     if (report.controlError !== undefined) {
       test.info().annotations.push({
-        description: `OPFS is exposed but the 4-byte control write failed: ${report.controlError}`,
+        description: `OPFS is exposed but the 4-byte control check failed: ${report.controlError}`,
         type: "opfs-unusable",
       });
       return;
