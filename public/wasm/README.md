@@ -39,8 +39,8 @@ emcmake cmake -S . -B build-web -DCMAKE_BUILD_TYPE=Release -DLIBRAW_WASM_NODERAW
 cmake --build build-web --target dcraw_emu -j8
 ```
 
-Then copy the `.js` and `.wasm` outputs here. Radiance and hdrgen put theirs in
-`build-web/bin/`; LibRaw puts them in `build-web/`.
+Then copy the `.js` and `.wasm` outputs here. Radiance puts its own in
+`build-web/bin/`; hdrgen and LibRaw use `build-web/`.
 
 **Then regenerate `versions.json` from the same checkouts:**
 
@@ -63,5 +63,4 @@ instantiation before inputs can be staged, and does not export `FS`.
 
 They are build outputs, which usually do not belong in a repository. They are
 here because the app must be able to load them offline and because the static
-export has no build step that could fetch them. The repository already carries
-29 MB of native binaries for the same reason; these total under 4 MB.
+export has no build step that could fetch them. They total about 5 MB.

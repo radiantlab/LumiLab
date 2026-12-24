@@ -3,21 +3,21 @@
   "emscripten": "6.0.4",
   "tools": {
     "dcraw_emu": {
-      "commit": "c9d6743ab87feb7cbe970675099cb64ee9abda19",
-      "describe": "0.22.0-87-gc9d6743a",
+      "commit": "50e2721ac64b6ae65fa213efc98ae7cd65a4db68",
+      "describe": "0.22.0-181-g50e2721a",
       "repository": "radiantlab/LibRaw",
       "upstream": "LibRaw/LibRaw",
-      "version": "0.22.0"
+      "version": "0.23.0"
     },
     "hdrgen": {
-      "commit": "ad214f25362dd330f35c27c90d8470bd66c0fc19",
-      "describe": "v1.0.0-13-gad214f2",
+      "commit": "8194cb94dfaaa396e3a57f27cb06387959020424",
+      "describe": "v1.0.1-13-g8194cb9",
       "repository": "radiantlab/hdrgen",
-      "version": "1.0.0-13-gad214f2"
+      "version": "1.0.1-13-g8194cb9"
     },
     "radiance": {
-      "commit": "c9993272cc49749af498500e1ea07be4296ac66e",
-      "describe": "39b99660-25-gc9993272",
+      "commit": "0e46e32d2a043b8cd5880e56fe7a3da4294f3e8a",
+      "describe": "3b06e450-12-g0e46e32d",
       "repository": "radiantlab/Radiance",
       "upstream": "LBNL-ETA/Radiance",
       "version": "6.1a"
