@@ -8,8 +8,9 @@ desktop app that wraps the same export in a native window.
 Stack: Vite (one HTML file per route in `src/routes.ts`), React, wouter, Tailwind
 v4, shadcn/ui on Radix, zustand; the image pipeline is WebAssembly in a Web Worker
 (`src/lib/pipeline/`); persistence is IndexedDB (`src/lib/raw-cache-idb.ts`).
-Tauri 2 only supplies file access, dialogs and window management; it defines no
-commands of its own (`src-tauri/src/main.rs`).
+Tauri 2 only supplies file access, dialogs and window management, and keeps the
+page at full speed on macOS 11 and later; it defines no commands of its own
+(`src-tauri/src/main.rs`).
 
 `CLAUDE.md` is a symlink to this file and is load-bearing: Claude Code reads
 `CLAUDE.md`, not `AGENTS.md`. Keep the symlink; never keep a second copy.

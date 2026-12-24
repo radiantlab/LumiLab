@@ -4,7 +4,12 @@
 // Everything this app does now happens in the frontend: the image pipeline and
 // the RAW converter run as WebAssembly (src/lib/pipeline), and persistence is
 // in IndexedDB. Tauri is left as a shell for native file access, file dialogs
-// and window management, and defines no commands of its own.
+// and window management, and defines no commands of its own. The one thing added
+// here is keeping the page at full speed on macOS 11 and later
+// (`foreground_priority.rs`).
+
+#[cfg(target_os = "macos")]
+mod foreground_priority;
 
 use tauri::Manager;
 
@@ -13,6 +18,14 @@ fn main() {
 
     #[cfg(feature = "e2e-driver")]
     let builder = builder.plugin(tauri_plugin_wdio_webdriver::init());
+
+    #[cfg(target_os = "macos")]
+    let builder = {
+        foreground_priority::keep_app_awake();
+        builder.on_page_load(|webview, payload| {
+            foreground_priority::hold(webview, payload.event());
+        })
+    };
 
     builder
         .plugin(tauri_plugin_opener::init())

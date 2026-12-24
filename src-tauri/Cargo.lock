@@ -6,6 +6,9 @@ version = 4
 name = "LumiLab"
 version = "5.0.1"
 dependencies = [
+ "objc2",
+ "objc2-foundation",
+ "objc2-web-kit",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",

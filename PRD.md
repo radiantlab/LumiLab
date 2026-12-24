@@ -136,6 +136,10 @@ Applying to the browser only, and all of them consequences of what a browser per
 - **Files chosen in a previous session cannot be reopened.** A browser gives no durable handle to a picked file. Presets are unaffected: they store their calibration files as content.
 - **Memory beyond desktop Chromium is unmeasured.** A 10-frame CR2 bracket peaks near 700 MB of JS heap; comfortable there, unmeasured on mobile.
 
+Applying to the desktop app only:
+
+- **On older macOS, a run slows down while its window is covered or minimized.** macOS lowers the priority of the process behind a hidden page. Preventing that takes a call that exists from macOS 11 on (`src-tauri/src/foreground_priority.rs`), so on 10.13 to 10.15 the slowdown remains. The fix was measured on macOS 27 only; versions 11 to 26 were not checked. It also relies on a WebKit setting that is not public, so if a macOS update removes it, the slowdown comes back there. Keeping part of the window visible avoids it.
+
 Testing:
 
 - The desktop suite (`e2e-tests/`, WebdriverIO) and the web suite (`e2e-web/`, Playwright) are separate because Playwright cannot attach to a Tauri window: neither WKWebView nor WebKitGTK exposes a CDP endpoint. Both now run the full generation case, which previously could not run in CI at all without externally installed binaries.

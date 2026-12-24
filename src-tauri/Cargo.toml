@@ -16,10 +16,10 @@ tauri-build = { version = "2", features = [] }
 [dev-dependencies]
 tauri-build = "2.0"
 
-# Nothing here is used by the crate itself any more. `main.rs` registers
-# plugins and shows a window; the pipeline, the RAW converter and the image
-# cache all moved to WebAssembly and IndexedDB in the frontend, which took
-# `image`, `rayon`, `blake3`, `chrono` and `serde` with them.
+# `main.rs` only registers these plugins, shows a window and holds the page's
+# priority on macOS. The pipeline, the RAW converter and the image cache all
+# moved to WebAssembly and IndexedDB in the frontend, which took `image`,
+# `rayon`, `blake3`, `chrono` and `serde` with them.
 [dependencies]
 tauri = { version = "2", features = ["protocol-asset"] }
 tauri-plugin-dialog = "2"
@@ -28,6 +28,12 @@ tauri-plugin-os = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-persisted-scope = { version = "2", features = ["protocol-asset"] }
 tauri-plugin-wdio-webdriver = { version = "2.0.0", optional = true }
+
+# Already in the tree through Tauri; named here for `foreground_priority.rs`.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSDictionary", "NSProcessInfo", "NSString"] }
+objc2-web-kit = { version = "0.3", default-features = false, features = ["WKContentWorld", "WKFrameInfo", "WKPreferences", "WKWebView", "WKWebViewConfiguration", "block2", "objc2-app-kit"] }
 
 [features]
 # this feature is used for production builds or when `devPath` points to the filesystem and the built-in dev server is disabled.
