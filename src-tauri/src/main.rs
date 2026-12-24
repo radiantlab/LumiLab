@@ -5,7 +5,7 @@
 // the RAW converter run as WebAssembly (src/lib/pipeline), and persistence is
 // in IndexedDB. Tauri is left as a shell for native file access, file dialogs
 // and window management, and defines no commands of its own. The one thing added
-// here is keeping the page at full speed on macOS 11 and later
+// here is asking macOS not to slow the app down while its window is hidden
 // (`foreground_priority.rs`).
 
 #[cfg(target_os = "macos")]
@@ -23,7 +23,7 @@ fn main() {
     let builder = {
         foreground_priority::keep_app_awake();
         builder.on_page_load(|webview, payload| {
-            foreground_priority::hold(webview, payload.event());
+            foreground_priority::keep_page_awake(webview, payload.event());
         })
     };
 

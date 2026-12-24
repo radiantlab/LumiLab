@@ -16,10 +16,10 @@ tauri-build = { version = "2", features = [] }
 [dev-dependencies]
 tauri-build = "2.0"
 
-# `main.rs` only registers these plugins, shows a window and holds the page's
-# priority on macOS. The pipeline, the RAW converter and the image cache all
-# moved to WebAssembly and IndexedDB in the frontend, which took `image`,
-# `rayon`, `blake3`, `chrono` and `serde` with them.
+# `main.rs` only registers these plugins, shows a window and asks macOS not to
+# slow the app down while it is hidden. The pipeline, the RAW converter and
+# the image cache all moved to WebAssembly and IndexedDB in the frontend, which
+# took `image`, `rayon`, `blake3`, `chrono` and `serde` with them.
 [dependencies]
 tauri = { version = "2", features = ["protocol-asset"] }
 tauri-plugin-dialog = "2"

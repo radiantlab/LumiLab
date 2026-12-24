@@ -138,7 +138,7 @@ Applying to the browser only, and all of them consequences of what a browser per
 
 Applying to the desktop app only:
 
-- **On older macOS, a run slows down while its window is covered or minimized.** macOS lowers the priority of the process behind a hidden page. Preventing that takes a call that exists from macOS 11 on (`src-tauri/src/foreground_priority.rs`), so on 10.13 to 10.15 the slowdown remains. The fix was measured on macOS 27 only; versions 11 to 26 were not checked. It also relies on a WebKit setting that is not public, so if a macOS update removes it, the slowdown comes back there. Keeping part of the window visible avoids it.
+- **On older macOS, a run slows down while its window is covered or minimized.** macOS lowers the priority of the process behind a hidden page. Preventing that takes a call that exists from macOS 11 on (`src-tauri/src/foreground_priority.rs`), so on 10.13 to 10.15 the slowdown remains. The fix was measured on macOS 27 only; versions 11 to 26 were not checked. It also relies on a WebKit setting that is not public, so if a macOS update removes it, the slowdown comes back there. Keeping part of the window visible avoids it. The cost of the fix is that LumiLab never naps while hidden, even when idle: under 1 mW more over two minutes on an M2, with no extra processor time.
 
 Testing:
 

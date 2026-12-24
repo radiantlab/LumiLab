@@ -20,8 +20,8 @@ use tauri::{webview::PageLoadEvent, Webview};
 
 /// Keeps the app process awake until it quits. The Mac may still go to sleep.
 pub fn keep_app_awake() {
-    // Latency critical because without it macOS still lowers the priority, only
-    // less far.
+    // Apple reserves latency critical for work like recording. It is needed here
+    // because without it macOS still lowers the priority, only less far.
     let activity = NSProcessInfo::processInfo().beginActivityWithOptions_reason(
         NSActivityOptions::UserInitiatedAllowingIdleSystemSleep
             | NSActivityOptions::LatencyCritical,
@@ -31,9 +31,9 @@ pub fn keep_app_awake() {
     std::mem::forget(activity);
 }
 
-/// Does the same for the page's process. A new page drops the previous one's
+/// Keeps the page's process at full speed. A new page drops the previous one's
 /// call, so this belongs in the page load hook.
-pub fn hold(webview: &Webview, event: PageLoadEvent) {
+pub fn keep_page_awake(webview: &Webview, event: PageLoadEvent) {
     // The call does not exist before macOS 11, and making it there would crash.
     if !matches!(event, PageLoadEvent::Finished) || !objc2::available!(macos = 11.0) {
         return;
@@ -44,7 +44,9 @@ pub fn hold(webview: &Webview, event: PageLoadEvent) {
         };
         // SAFETY: on macOS `inner` is this webview's WKWebView, alive for the
         // length of this closure, which Tauri runs on the main thread. The
-        // setter takes a BOOL and is only sent where WebKit has it.
+        // setter takes a BOOL and is only sent where WebKit has it. The call and
+        // its content world exist from macOS 11, checked above, and the script
+        // takes no arguments whose types could be wrong.
         unsafe {
             let view: &WKWebView = &*platform.inner().cast();
 
