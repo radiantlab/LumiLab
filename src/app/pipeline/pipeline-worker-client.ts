@@ -6,6 +6,7 @@
  * receives the finished pictures.
  */
 
+import { isTauri } from "@/lib/host/env";
 import { tauriRawIo } from "@/lib/host/raw-io";
 import { isRawImage } from "@/lib/pipeline/orchestrator";
 import type {
@@ -160,6 +161,7 @@ export async function executeInWorker(
       });
 
       const request: PipelineRunRequest = {
+        desktop: isTauri(),
         files,
         params: stagedParams,
         wasmBaseUrl: options.wasmBaseUrl,

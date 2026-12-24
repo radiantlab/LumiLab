@@ -17,6 +17,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { PipelineRunRequest } from "@/lib/pipeline/pipeline.worker.types";
 import type { PipelineParams } from "@/lib/pipeline/types";
 import { clearSessionFiles, readVirtual, registerSessionFile } from "@/lib/vfs";
 
@@ -56,6 +57,9 @@ function sessionStore(entries: Record<string, number[]>) {
 /** The staged files, as they looked the instant the worker received them. */
 const received: Record<string, number[]>[] = [];
 
+/** Which host each run told the worker it was in. */
+const desktopFlags: boolean[] = [];
+
 /**
  * Stands in for the pipeline worker, and moves buffers the way a real one does.
  *
@@ -89,7 +93,8 @@ function installWorkerDouble() {
         }
       }
 
-      const { files } = message as { files: Record<string, Uint8Array> };
+      const { desktop, files } = message as PipelineRunRequest;
+      desktopFlags.push(desktop);
       const snapshot: Record<string, number[]> = {};
       for (const [path, bytes] of Object.entries(files)) {
         snapshot[path] = Array.from(bytes);
@@ -163,6 +168,7 @@ const realWorker = (globalThis as { Worker?: unknown }).Worker;
 
 afterEach(() => {
   received.length = 0;
+  desktopFlags.length = 0;
   peekedTiff.mockReset();
   (globalThis as { Worker?: unknown }).Worker = realWorker;
 });
@@ -296,5 +302,29 @@ describe("staging bytes for the worker", () => {
     await run(store, params({ inputImages: ["/session/1/a.CR2"] }));
 
     expect(Array.from(cached)).toEqual([7, 8, 9, 10]);
+  });
+});
+
+describe("telling the worker its host", () => {
+  it("reports the desktop app only where Tauri is present", async () => {
+    installWorkerDouble();
+    const store = sessionStore({
+      "/session/1/a.jpg": [1],
+      "/session/2/b.jpg": [2],
+    });
+    // The suite's setup injects the global, so the host reads as desktop until
+    // it is taken away.
+    const host = window as { __TAURI_INTERNALS__?: unknown };
+    const internals = host.__TAURI_INTERNALS__;
+
+    await run(store);
+    Reflect.deleteProperty(host, "__TAURI_INTERNALS__");
+    try {
+      await run(store);
+    } finally {
+      host.__TAURI_INTERNALS__ = internals;
+    }
+
+    expect(desktopFlags).toEqual([true, false]);
   });
 });

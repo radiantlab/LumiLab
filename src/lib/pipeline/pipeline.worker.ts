@@ -89,8 +89,11 @@ const NO_JIT_MS = 150;
  * The message reports the observation and offers the usual causes rather than
  * asserting one, because a genuinely slow device lands here too and deserves a
  * truthful message rather than a wrong diagnosis.
+ *
+ * The desktop app has none of those settings except Lockdown Mode, which macOS
+ * applies to the web view inside an app too, so it gets its own causes.
  */
-function reportEngineSpeed(): void {
+function reportEngineSpeed(desktop: boolean): void {
   const started = performance.now();
   let sink = 0;
   for (let i = 0; i < CALIBRATION_ITERATIONS; i += 1) {
@@ -101,18 +104,24 @@ function reportEngineSpeed(): void {
     return;
   }
 
+  const slowdown = Math.round(elapsed / HEALTHY_MS);
   post({
     kind: "status",
     payload: {
       kind: "warning",
-      message:
-        `This browser is executing code about ${Math.round(elapsed / HEALTHY_MS)}x slower ` +
-        "than expected, so this run will take minutes rather than seconds. The usual " +
-        "cause is a browser security setting that turns off JavaScript optimisation, " +
-        "often only for sites you have not visited before: Edge's \"Enhance your " +
-        "security on the web\" (Settings, Privacy), Chrome's JavaScript optimisation " +
-        "setting (Settings, Privacy and security, Security), or Safari's Lockdown " +
-        "Mode. Allowing this site restores full speed.",
+      message: desktop
+        ? `LumiLab is executing code about ${slowdown}x slower than expected, so this ` +
+          "run will take minutes rather than seconds. The usual causes are other " +
+          "programs keeping the processor busy or a power-saving mode. On a Mac, " +
+          "Lockdown Mode can also do this, as can a covered or minimized window on " +
+          "an older macOS."
+        : `This browser is executing code about ${slowdown}x slower ` +
+          "than expected, so this run will take minutes rather than seconds. The usual " +
+          "cause is a browser security setting that turns off JavaScript optimisation, " +
+          "often only for sites you have not visited before: Edge's \"Enhance your " +
+          "security on the web\" (Settings, Privacy), Chrome's JavaScript optimisation " +
+          "setting (Settings, Privacy and security, Security), or Safari's Lockdown " +
+          "Mode. Allowing this site restores full speed.",
       progress: null,
       step: "engine_speed",
     },
@@ -130,7 +139,7 @@ self.addEventListener("message", (event: MessageEvent<PipelineRunRequest>) => {
 });
 
 async function run(request: PipelineRunRequest): Promise<void> {
-  reportEngineSpeed();
+  reportEngineSpeed(request.desktop);
 
   const runner = new WasmToolRunner({
     compile: urlModuleCompiler(request.wasmBaseUrl),

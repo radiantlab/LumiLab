@@ -10,6 +10,11 @@ import type { PipelineParams, PipelineStatusPayload } from "./types";
 /** Everything the worker needs; it reads no files itself. */
 export interface PipelineRunRequest {
   /**
+   * True in the desktop app. Told rather than detected: the global that marks
+   * the desktop app is on the page's window, which a worker does not have.
+   */
+  desktop: boolean;
+  /**
    * Source bytes, keyed by the path the pipeline will refer to them by.
    *
    * Staged on the page side and transferred in, because only the page knows
