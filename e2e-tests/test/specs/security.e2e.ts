@@ -18,6 +18,10 @@ const rawFixture = fileURLToPath(
   new URL("../../../example/CR2/capt01.CR2", import.meta.url)
 );
 
+const textFixture = fileURLToPath(
+  new URL("../../../example/CR2/ImageLensInformation.txt", import.meta.url)
+);
+
 interface ProbeWindow {
   __inlineScriptRan?: boolean;
   __probe?: string;
@@ -30,28 +34,34 @@ interface ProbeWindow {
 const APP_DATA = 14;
 
 /**
- * Asks plugin-fs whether a path exists, and returns its answer or its error.
+ * Sends plugin-fs one command about a path, and returns its answer or its
+ * error as text.
  *
- * Only ever `exists`: if the scope regressed, a write here would land in the
- * developer's own files. Polled rather than awaited, for the reason
+ * Only ever commands that read: if the scope regressed, a write here would land
+ * in the developer's own files. Polled rather than awaited, for the reason
  * `storage-probe.e2e.ts` gives.
  */
-async function probeExists(path: string, baseDir?: number): Promise<string> {
+async function probeFs(
+  command: "exists" | "read_file",
+  path: string,
+  baseDir?: number
+): Promise<string> {
   await browser.execute(
-    (target, options) => {
+    (name, target, options) => {
       const w = window as unknown as ProbeWindow;
       w.__probe = undefined;
       w.__TAURI_INTERNALS__
-        .invoke("plugin:fs|exists", { options, path: target })
+        .invoke(`plugin:fs|${name}`, { options, path: target })
         .then(
-          (found) => {
-            w.__probe = `answered ${found}`;
+          (answer) => {
+            w.__probe = `answered ${answer}`;
           },
           (error) => {
             w.__probe = String(error);
           }
         );
     },
+    command,
     path,
     baseDir === undefined ? {} : { baseDir }
   );
@@ -110,7 +120,7 @@ describe("webview limits", () => {
   });
 
   it("refuses paths nobody picked", async () => {
-    assert.match(await probeExists(os.homedir()), /forbidden path/);
+    assert.match(await probeFs("exists", os.homedir()), /forbidden path/);
   });
 
   // A script that could write these would grant itself the disk on the next
@@ -118,7 +128,7 @@ describe("webview limits", () => {
   // this build allows both, so the second is refused by our own `deny`.
   it("refuses the files that remember what was picked", async () => {
     for (const name of [".persisted-scope", ".persisted-scope-asset"]) {
-      assert.match(await probeExists(name, APP_DATA), /forbidden path/);
+      assert.match(await probeFs("exists", name, APP_DATA), /forbidden path/);
     }
   });
 
@@ -132,6 +142,18 @@ describe("webview limits", () => {
       timeout: 120_000,
       timeoutMsg: "the RAW frame never rendered",
     });
+  });
+
+  // Where Tauri's own protocol fails, by the CSP or otherwise, the call still
+  // succeeds and Tauri only logs a warning. It sends the bytes as a JSON array
+  // in a script from then on, and a RAW frame takes seconds to read. Kept after
+  // the RAW frame and on the same page, so a failure on that large read shows
+  // here too.
+  it("reads a file as bytes, not as JSON", async () => {
+    assert.equal(
+      await probeFs("read_file", textFixture),
+      "answered [object ArrayBuffer]"
+    );
   });
 
   it("starts on every page", async () => {
