@@ -21,8 +21,9 @@ RAW, matching the Rust implementation.
 
 ## Refreshing
 
-Both repos build these in CI and publish them as artifacts; take them from
-there, or build locally:
+Radiance and LibRaw publish browser builds as CI artifacts: take them from there,
+or build locally. hdrgen has to be built locally, because its CI publishes only a
+NODERAWFS build. Use the Emscripten version in `versions.json`.
 
 ```sh
 # Radiance
