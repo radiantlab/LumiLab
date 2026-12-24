@@ -6,7 +6,9 @@
  * for everyone, and neither failure needs a bracket to detect.
  */
 
+import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { choose, jpegFiles } from "./support";
 
 test("the site root lands on the generator", async ({ page }) => {
   // A static export with no `index.html` 404s at `/`, which is the first
@@ -145,4 +147,59 @@ test("dark mode can be chosen and survives a reload", async ({ page }) => {
 
   await page.goto("/settings");
   await expect.poll(isDark).toBe(true);
+});
+
+/**
+ * Waits until the set's header values have loaded, and the set is still there.
+ *
+ * What a value throws while loading reaches the page only when React swaps out
+ * its placeholder, up to 300 ms later. A test that carries on sooner removes or
+ * refills an empty set before it can crash, and passes on the bug (#338).
+ */
+async function expectHeaderLoaded(set: Locator): Promise<void> {
+  await expect(set).toBeVisible();
+  await expect(set.locator(".animate-pulse")).toHaveCount(0);
+  await expect(set).toBeVisible();
+}
+
+test("dropping only a file that is not an image keeps the page up", async ({
+  page,
+}) => {
+  await page.goto("/pipeline");
+  await page.locator("#image-matrix-input").drop({
+    files: {
+      buffer: Buffer.from("not an image"),
+      mimeType: "text/plain",
+      name: "notes.txt",
+    },
+  });
+
+  await expect(
+    page.getByText("'notes.txt' is not an acceptable image file")
+  ).toBeVisible();
+
+  const set = page.getByTestId("image-set-preview");
+  await expectHeaderLoaded(set);
+  await page.getByRole("button", { name: "Remove image set Images" }).click();
+  await expect(set).toHaveCount(0);
+});
+
+test("removing the last image of a set keeps the page up", async ({ page }) => {
+  const frame = jpegFiles.slice(0, 1);
+  await page.goto("/pipeline");
+  await choose(page, () => page.locator("#image-matrix-input").click(), frame);
+
+  const set = page.getByTestId("image-set-preview");
+  const images = set.locator(".generic-image-container");
+  await images.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Remove image" }).click();
+  await expect(images).toHaveCount(0);
+  await expectHeaderLoaded(set);
+
+  await choose(
+    page,
+    () => set.getByRole("button", { name: /^Add images to/ }).click(),
+    frame
+  );
+  await expect(images).toHaveCount(1);
 });

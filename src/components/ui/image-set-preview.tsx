@@ -61,18 +61,24 @@ export function ImageSetPreview({
             () =>
               Object.entries({
                 Files: files.length,
-                [fileTypes.length > 1 ? "File Types" : "File Type"]:
-                  fileTypes.join(", "),
-                "Average File Size": fileStats.then(
-                  (stats) =>
-                    prettyBytes(
-                      stats.reduce((acc, fileStat) => acc + fileStat.size, 0) /
-                        stats.length
-                    ),
-                  // Nothing above this catches what `use` throws, so a
-                  // rejection here would take the whole page down.
-                  () => "some files cannot be read"
-                ),
+                // An empty set has no type and no average: 0 / 0 is NaN, which
+                // `prettyBytes` throws on.
+                ...(files.length > 0 && {
+                  [fileTypes.length > 1 ? "File Types" : "File Type"]:
+                    fileTypes.join(", "),
+                  "Average File Size": fileStats.then(
+                    (stats) =>
+                      prettyBytes(
+                        stats.reduce(
+                          (acc, fileStat) => acc + fileStat.size,
+                          0
+                        ) / stats.length
+                      ),
+                    // Only the root error boundary catches what `use` throws,
+                    // so a rejection here would replace the whole page.
+                    () => "some files cannot be read"
+                  ),
+                }),
               } satisfies Record<
                 string,
                 string | number | Promise<string | number>
