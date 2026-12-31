@@ -12,7 +12,9 @@
 
 ## Pull requests
 
-Vercel deploys `main` to the live site on every push, so nothing reaches `main` until the whole redesign is done. Six pull requests merge into the integration branch `203-redesign`, in order, and one last pull request merges that branch into `main`.
+Vercel deploys `main` to the live site on every push, so nothing reaches `main` until the whole redesign is done. When work starts, create the integration branch `203-redesign` from `origin/main`. Six pull requests merge into it, in order, and one last pull request merges it into `main`. For these six, the base branch and review base below replace the ones in `AGENTS.md`. Every other rule there applies, including a team member's review on each PR.
+
+This plan was written against 5.0.2. Check the files it names against the code before starting.
 
 - **Each PR** branches from `origin/203-redesign` after the previous one has merged, targets `203-redesign`, and leaves the app complete and usable.
 - **Close its sub-issue by hand** when it merges, with a comment linking the PR. GitHub acts on "Closes" only for merges into the default branch.
@@ -42,6 +44,7 @@ Every PR also updates the e2e selectors it breaks and its own lines in `PRD.md`.
 - Text contrast is at least 4.5:1 in both themes. Every status has a word, not only a color.
 - Panels that are collapsed or on another phone tab stay mounted and get the `hidden` attribute. Unmounting them would drop registered fields and their validation.
 - Desktop-only actions ("Open folder", the output folder) stay behind `canRevealInFileManager()` and `isTauri()`.
+- Check context7 before using a Vite, Vitest, Tauri or WebdriverIO API named here. The Vite `assetsInlineLimit` callback was checked on 2026-12-30.
 - Out of scope: per-set settings (#173; do not render "Apply to"), creating calibration files (#209, #211), the scale of the exported false-color map (#161), more viewer measurements (#215), the desktop minimum window size, `src-tauri/`.
 
 ## Review Focus
@@ -92,6 +95,7 @@ const PAIRS = [
   ["primary-foreground", "primary"], ["success", "card"],
   ["warning", "card"], ["destructive", "card"],
   ["foreground", "muted"], ["muted-foreground", "muted"],
+  ["destructive-foreground", "destructive"],
 ];
 it.each(PAIRS)("%s on %s reaches 4.5:1 in both themes", (text, ground) => {
   for (const theme of [light, dark]) {
@@ -114,7 +118,7 @@ it.each(PAIRS)("%s on %s reaches 4.5:1 in both themes", (text, ground) => {
 | Accent, text on accent | `--primary`, `--ring`; `--primary-foreground` |
 | Success, Warning, Error, Lens mask | `--success`, `--warning`, `--destructive`, `--mask` |
 
-Not in the table (dark, light): `--input` `#54575c`, `#8b8e93`; `--secondary` `#33363a`, `#f3f0ec`; `--accent` and `--muted` `#383b40`, `#ebe7e1`. Replace `text-amber-600` with `text-warning` (four files) and `bg-osu-beaver-orange` on the two buttons with the default variant.
+Not in the table (dark, light): `--destructive-foreground` `#1a1b1d`, `#ffffff`; `--chart-1` `#ff7a3d`, `#c93a08`; `--input` `#54575c`, `#8b8e93`; `--secondary` `#33363a`, `#f3f0ec`; `--accent` and `--muted` `#383b40`, `#ebe7e1`. Delete `--chart-2` to `--chart-5`, which nothing uses, and change `hsl(var(--chart-1))` in `selection-details.tsx` to `var(--chart-1)`. Replace `text-amber-600` with `text-warning` (four files) and `bg-osu-beaver-orange` on the two buttons with the default variant.
 
 - [ ] **Step 4: Add the fonts.** `npm install @fontsource-variable/ibm-plex-sans @fontsource/ibm-plex-mono`, import both in `src/main.tsx` (Mono at 400 and 500), and set `--font-sans` and `--font-mono`. Copy the OFL text from the package to `public/licenses/ibm-plex.txt`. In `vite.config.mts` set `build.assetsInlineLimit` to a callback that returns `false` for `.woff2` and `undefined` otherwise: Vite inlines files under 4 KiB, and the desktop CSP refuses `data:` fonts.
 - [ ] **Step 5: Verify.** The Step 2 command passes. `npm run build && ! grep -rl "data:font" out/assets` succeeds.
@@ -156,7 +160,8 @@ it("moves the links, theme and tutorial into a menu on phones", ...); // button 
 ```ts
 export type BlockerField =
   | "inputSets" | `inputSets.${number}` | "lensMask.radius" | "outputSettings.targetRes"
-  | "fisheyeView.verticalViewDegrees" | "fisheyeView.horizontalViewDegrees";
+  | "fisheyeView.verticalViewDegrees" | "fisheyeView.horizontalViewDegrees"
+  | "validityCheck.measuredVerticalIlluminanceLux";
 export interface RunBlocker { field: BlockerField; message: string }
 export function listRunBlockers(
   data: pipelineConfig, maskSize: [number, number] | null): RunBlocker[];
@@ -180,10 +185,11 @@ it("asks only for an image set when there is none", ...);
   // the default configuration, whose radius is 0: the one entry has field "inputSets"
 it("names only the view angle that is wrong", ...);
 it("skips the mask fit when the radius is already invalid", ...);
+it("refuses what the form rules refuse: 0.5 for the output size, -5 lx measured", ...);
 ```
 
 - [ ] **Step 2: Run them.** Expected: FAIL, `listRunBlockers` is not exported.
-- [ ] **Step 3: Implement.** Keep today's message texts. With no image set, return that entry alone: the mask radius is 0 until an image places it, and a first launch must not open with an error. Split the view-angle check in two.
+- [ ] **Step 3: Implement.** Keep today's message texts. With no image set, return that entry alone: the mask radius is 0 until an image places it, and a first launch must not open with an error. Split the view-angle check in two. Use the form's own limits, which are a minimum of 1 for the radius, output size, angles and measured illuminance, so the two never disagree. An empty measured illuminance is valid.
 - [ ] **Step 4: Verify** the file passes. **Commit** `feat(pipeline): report every problem that blocks a run`.
 
 ### Task 4: Run state outlives the page
@@ -257,6 +263,7 @@ expect(generateLabel(0)).toBe("Generate HDR image");
 expect(generateLabel(1)).toBe("Generate HDR image");
 expect(generateLabel(4)).toBe("Generate 4 HDR images");
 it("disables Generate and lists each blocker as a button that reveals its field", ...);
+it("shows each blocker's message next to its field, before any submit", ...);
 it("lists file errors but leaves Generate enabled", ...); // correctionFiles.fisheye
 it("shows set, stage and percent while running, and Stop only for several sets", ...);
 it("shows the summary, Open image and Dismiss afterwards", ...);
@@ -266,7 +273,7 @@ it("opens the log when a run starts and keeps it after the run ends", ...);
 A file error does not disable the button because restoring the file on disk fires no form event, so only another attempt can clear it.
 
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement.** `RunLog` keeps `role="log"`, the polite live region, "Copy log" and tail following. Rows are keyed by index, since two lines can share a time and a message. Reveal scrolls to and focuses `[name="<field>"]`. Until PR 3, both sit at the bottom of today's right panel.
+- [ ] **Step 3: Implement.** `RunLog` keeps `role="log"`, the polite live region, "Copy log" and tail following. Rows are keyed by index, since two lines can share a time and a message. Each field shows the message of its own blocker, or its form error when it has no blocker. `FieldError` alone fills only on submit, and a disabled button never submits. Reveal scrolls to and focuses `[data-field="<field>"]`, falling back to `[name="<field>"]`. The image set panel carries `data-field="inputSets"` and each set `data-field="inputSets.<index>"`, with `tabIndex={-1}`, since neither has an input. Until PR 3, both sit at the bottom of today's right panel.
 - [ ] **Step 4: Update e2e.** `generate()` finds `/^Generate( \d+)? HDR images?$/`. `pipeline.spec.ts` drops the step that closes the progress dialog. The desktop spec finds the button by the same text in both places.
 - [ ] **Step 5: Verify** all three suites, then **commit** `feat(pipeline): dock the run log and status under the page`. Open PR 2.
 
@@ -282,11 +289,12 @@ A file error does not disable the button because restoring the file on disk fire
 
 ```tsx
 export type ShellSize = "phone" | "narrow" | "medium" | "wide";
+export type ShellTab = "left" | "center" | "right" | "dock"; // the region, not its label
 export function shellSizeFor(width: number): ShellSize;
 export function useShell(): {
   size: ShellSize; leftOpen: boolean; rightOpen: boolean;
   toggleLeft: () => void; toggleRight: () => void;
-  tab: string; setTab: (tab: string) => void;       // phone only
+  tab: ShellTab; setTab: (tab: ShellTab) => void;   // phone only
 };
 export function AppShell(props: {
   left: { label: string; content: ReactNode; rail: ReactNode };
@@ -298,12 +306,12 @@ export function AppShell(props: {
 
 - [ ] **Step 1: Write the failing tests.** `shellSizeFor` at 599, 600, 899, 900, 1179 and 1180. The left sidebar is open by default only on wide, the right one on every size but phone. A choice survives a remount and is stored per size, so collapsing on a laptop does not collapse on a monitor. A corrupt or refused `localStorage` falls back to the defaults.
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement.** `ShellProvider` wraps the navigation and pages in `layout.tsx` and listens with `matchMedia`. Storage key `lumilab-shell`. Left 240 px or a 56 px rail, right 344 px or gone. Header buttons "Image sets sidebar" and "Settings sidebar" ("Results sidebar" and "Measurements sidebar" on Viewer) carry `aria-expanded`, and show only on those two pages at 600 px and up. Phone tabs come in Task 10; until then phones use the narrow layout.
+- [ ] **Step 3: Implement.** `ShellProvider` wraps the navigation and pages in `layout.tsx` and listens with `matchMedia`. Storage key `lumilab-shell`. Left 240 px or a 56 px rail, right 344 px or gone. Header buttons "Image sets sidebar" and "Settings sidebar" ("Results sidebar" and "Measurements sidebar" on Viewer) carry `aria-expanded`, and show at 600 px and up only while an `AppShell` is mounted, which it reports to the context. That keeps them off Viewer until Task 11. Phone tabs come in Task 10; until then phones use the narrow layout.
 - [ ] **Step 4: Verify** and **commit** `feat(ui): add the shell with collapsible sidebars`.
 
 ### Task 7: Image sets
 
-**Files:** Create `src/app/pipeline/image-sets/use-image-sets.ts`, `set-list.tsx`, `read-dropped-sets.ts`, `src/components/ui/use-file-drop.ts`. Modify `src/components/ui/tauri-dropzone.tsx`, `src/app/pipeline/selected-image-context.tsx`. Test: port `image-matrix-lock`, `image-matrix-selection-clear` and `unreadable-path`; new `__tests__/set-list.test.tsx`, `__tests__/read-dropped-sets.test.ts`.
+**Files:** Create `src/app/pipeline/image-sets/use-image-sets.ts`, `set-list.tsx`, `read-dropped-sets.ts`, `src/components/ui/use-file-drop.ts`. Modify `biome.jsonc`, `src/components/ui/tauri-dropzone.tsx`, `src/app/pipeline/selected-image-context.tsx`. Test: port `image-matrix-lock`, `image-matrix-selection-clear` and `unreadable-path`; new `__tests__/set-list.test.tsx`, `__tests__/read-dropped-sets.test.ts`.
 
 **Interfaces:** Produces:
 
@@ -311,8 +319,8 @@ export function AppShell(props: {
 export function useImageSets(control: Control<pipelineConfig>): {
   sets: ImageSet[]; selectedIndex: number; select: (index: number) => void;
   addFromFolders: () => Promise<void>; addFromImages: () => Promise<void>;
-  addSets: (sets: ImageSetSelection[]) => void;      // folders dropped in a browser
-  addDropped: (paths: string[]) => Promise<void>;    // paths dropped on the desktop
+  addDroppedSets: (sets: ImageSetSelection[]) => void;    // browser
+  addDroppedPaths: (paths: string[]) => Promise<void>;    // desktop
   addImages: (index: number) => Promise<void>;
   removeSet: (index: number) => void; removeImage: (index: number, file: string) => void;
 };
@@ -329,9 +337,9 @@ export type SetStatus =
 
 `ImageSet` and `ImageSetIssue` move to `image-sets/types.ts`; `config-provider.tsx`, `run-batch.ts` and its test import from there.
 
-- [ ] **Step 1: Write the failing tests.** Status words are "Ready", "Converting 6/10", "Needs 2 images", "Failed". Two sets both named `scene1`: removing the second keeps the first. Removing the selected set selects its neighbor and clears the selected image. Add and remove are disabled while a run is in flight. `readDroppedSets`: one set per top-level folder, loose images become "Images", an entry that cannot be read does not lose the others, and more than 100 files in one folder all arrive.
+- [ ] **Step 1: Write the failing tests.** Status words are "Ready", "Converting 6/10", "Needs 2 images", "Failed". Two sets both named `scene1`: removing the second keeps the first. Removing the selected set selects its neighbor and that set's first frame. Add and remove are disabled while a run is in flight. `readDroppedSets`: one set per top-level folder, loose images become "Images", an entry that cannot be read does not lose the others, and more than 100 files in one folder all arrive.
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Port the behavior and its comments from `image-matrix-input.tsx`, including `dropRawConversions`, the sorted order and the unacceptable-file toasts. Key rows by index. Conversion progress comes from the promises `raw-preview.ts` already caches. "Technical details" opens a dialog with program, exit code and stderr.
+- [ ] **Step 3: Implement.** Port the behavior and its comments from `image-matrix-input.tsx`, including `dropRawConversions`, the sorted order and the unacceptable-file toasts. Key rows by index and give each its `data-field` from Task 5. Add every new file that imports `path` to the `useNodejsImportProtocol` override in `biome.jsonc`: the fix Biome would apply, `node:path`, is an empty stub in the browser. Conversion progress comes from the promises `raw-preview.ts` already caches. "Technical details" opens a dialog with program, exit code and stderr.
 - [ ] **Step 4: Extract `useFileDrop`** from the listeners of `TauriDropzone`, which then uses it with `onPaths` only and behaves as before. The page attaches it in Task 9. In a browser, folders are read with `webkitGetAsEntry`, called before the first `await`, since the list is empty after it. `readEntries` returns at most 100 entries a call, so it is called until it returns none. An item whose entry is null, as in a synthetic drop from Playwright, is read with `getAsFile`.
 - [ ] **Step 5: Verify** and **commit** `feat(pipeline): list image sets in the left sidebar`.
 
@@ -339,16 +347,16 @@ export type SetStatus =
 
 **Files:** Create `src/app/pipeline/mask-stage.tsx`, `image-sets/frame-strip.tsx`. Delete `lens-mask-editor.tsx`. Modify `lens-mask-input.tsx`, `src/components/ui/circular-mask-selection.tsx`. Test: port `lens-mask-editor.test.tsx` to `mask-stage.test.tsx`; update `lens-mask-without-image` and `lens-mask-ring`; new `__tests__/frame-strip.test.tsx`.
 
-**Interfaces:** Produces `MaskStage({ imagePath, centerX, centerY, radius })`, `FrameStrip({ files, selected, onSelect })` and `MaskFields`, now exported from `lens-mask-input.tsx` for Task 9.
+**Interfaces:** Produces `MaskStage({ imagePath, mask })` with `mask: MaskValues`, exported from `lens-mask-input.tsx` as `{ centerX, centerY, radius }` motion values, `FrameStrip({ files, selected, onSelect })` and `MaskFields`, now exported from `lens-mask-input.tsx` for Task 9.
 
-- [ ] **Step 1: Write the failing tests.** Dragging the circle changes the X and Y fields, and typing a radius changes the circle. The stage keeps the image's aspect ratio (port the test). "Edge check" draws the single pixel ring. The overlay's computed `touch-action` is `none`, so a drag on a touch screen moves the mask and not the page. The strip marks the shown frame with `aria-pressed`, and the arrow keys move along it.
+- [ ] **Step 1: Write the failing tests.** Dragging the circle changes the X and Y fields, and typing a radius changes the circle. The stage keeps the image's aspect ratio (port the test). "Edge check" draws the single pixel ring. The overlay's computed `touch-action` is `none`, so a drag on a touch screen moves the mask and not the page. The strip marks the shown frame with `aria-pressed`, and the arrow keys move along it. Leaving Calibrate and coming back shows an image again, and a mask outside it is still reported.
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Move `MaskViewport` with its `cqh` sizing and the comment on why. The mask uses the `mask` color. Adding the first set selects its first frame. The toolbar shows the file name, pixel size and position, "Edge check" and "Remove image". With no set, the center is the drop zone from the "First launch" screenshot, with "Add folders" and "Add images". Mismatch and overflow messages sit under the mask fields.
+- [ ] **Step 3: Implement.** Move `MaskViewport` with its `cqh` sizing and the comment on why. The mask uses the `mask` color. Whenever there are sets but no valid selected image, the first frame of the selected set is selected: after the first set is added, after a removal, and when returning to Calibrate, where `SelectedImageProvider` starts empty while the sets are still in the store. The toolbar shows the file name, pixel size and position, "Edge check" and "Remove image". With no set, the center is the drop zone from the "First launch" screenshot, with "Add folders" and "Add images". Mismatch and overflow messages sit under the mask fields.
 - [ ] **Step 4: Verify** and **commit** `feat(pipeline): edit the lens mask on the main image`.
 
 ### Task 9: Settings sections, and the page put together
 
-**Files:** Create `src/app/pipeline/settings/sections.ts`, `settings-panel.tsx` and one file each for `hdr-generation`, `crop-resize`, `corrections`, `output-header`, `validity`. Modify `page.tsx`, `preset-bar.tsx`, `e2e-web/tests/support.ts`, `e2e-web/tests/app.spec.ts`, `e2e-tests/test/specs/app.e2e.ts`, `PRD.md`. Delete `image-matrix-input.tsx`, `image-set-preview.tsx`, `field-accordion-trigger.tsx`. Test `__tests__/settings-panel.test.tsx`, `__tests__/calibrate-params.test.tsx`.
+**Files:** Create `src/app/pipeline/settings/sections.ts`, `settings-panel.tsx` and one file each for `hdr-generation`, `crop-resize`, `corrections`, `output-header`, `validity`. Modify `page.tsx`, `preset-bar.tsx`, `e2e-web/tests/support.ts`, `e2e-web/tests/app.spec.ts`, `pipeline.spec.ts`, `perf.bench.ts`, `e2e-tests/test/specs/app.e2e.ts`, `security.e2e.ts`, `biome.jsonc`, `PRD.md`. Delete `image-matrix-input.tsx`, `image-set-preview.tsx`, `field-accordion-trigger.tsx`. Test `__tests__/settings-panel.test.tsx`, `__tests__/calibrate-params.test.tsx`.
 
 **Interfaces:** Produces:
 
@@ -359,7 +367,8 @@ export function sectionOf(field: string): SectionId | null;
 export function useRevealField(): (field: string) => void;
 ```
 
-- [ ] **Step 1: Write the failing tests.**
+- [ ] **Step 1: Pin the parameters.** Before touching the page, extend `build-pipeline-params.test.ts` with every field filled, all four correction files included, and the full expected object as a literal exported from `__tests__/fixtures/full-params.ts`. It passes on today's code.
+- [ ] **Step 2: Write the failing tests.**
 
 ```ts
 expect(sectionSummary("corrections", threeOfFour)).toBe("3 of 4 files");
@@ -369,13 +378,13 @@ expect(sectionSummary("validity", noMeasurement)).toBe("Not set");
 expect(sectionSummary("hdr", example)).toBe("Useful exposures only, response set");
 ```
 
-Also: all five sections are open on first use; a closed one stays closed after a remount (`lumilab-sections`); revealing `lensMask.radius` with "crop" closed opens it and focuses the field; and filling every field in the rendered page gives a `buildPipelineParams` result equal to the literal in `build-pipeline-params.test.ts`.
+Also: all five sections are open on first use; a closed one stays closed after a remount (`lumilab-sections`); revealing `lensMask.radius` with "crop" closed opens it and focuses the field; and filling every field in the rendered page gives a `buildPipelineParams` result equal to the literal from Step 1.
 
-- [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Move each field with its rules, help text and placeholder unchanged. The accordion becomes `type="multiple"` with `forceMount`. A section with an error says so in its header.
-- [ ] **Step 4: Compose `page.tsx`** from `AppShell`, `SetList`, `MaskStage`, `FrameStrip`, `SettingsPanel` and `RunDock`. `RunDock`'s `onReveal` is `useRevealField()`. The page root is the drop target: `useFileDrop` with the id `image-matrix-input`, which the desktop suite drops onto, `addDropped` and `readDroppedSets`. The overlay is the one in the "Dragging folders" screenshot.
-- [ ] **Step 5: Update e2e.** `loadJpegBracket` and `loadCr2Frames` use "Add images" on the empty page. Frames are found by `data-testid="frame-strip"`. `openSectionFor` stays valid and its comment on `type="single"` goes. Port the two "keeps the page up" tests. The desktop helpers for previews use the same test id.
-- [ ] **Step 6: Verify** all three suites, compare 1280, 1680 and both collapsed sidebars with the issue's screenshots in both themes, then **commit** `feat(pipeline): lay out calibrate around the image`. Open PR 3.
+- [ ] **Step 3: Run them.** Expected: FAIL.
+- [ ] **Step 4: Implement.** Move each field with its rules, help text and placeholder unchanged. The accordion becomes `type="multiple"` with `forceMount`. A section with an error says so in its header.
+- [ ] **Step 5: Compose `page.tsx`** from `AppShell`, `SetList`, `MaskStage`, `FrameStrip`, `SettingsPanel` and `RunDock`. `RunDock`'s `onReveal` is `useRevealField()`. The drop target is the whole window, header included: `useFileDrop` with a ref to `document.documentElement`, active while Calibrate is mounted. The page root keeps the id `image-matrix-input`, which the desktop suite drops onto, `addDroppedPaths`, and `readDroppedSets` with `addDroppedSets`. The overlay is the one in the "Dragging folders" screenshot.
+- [ ] **Step 6: Update e2e.** `loadJpegBracket` and `loadCr2Frames` use "Add images" on the empty page. Frames are found by `data-testid="frame-strip"`. `openSectionFor` stays valid and its comment on `type="single"` goes. Port the two "keeps the page up" tests. The desktop helpers for previews use the same test id. So do `security.e2e.ts` and `perf.bench.ts`, which no listed suite runs. Afterwards `grep -rn "image-set-preview" src e2e-web/tests e2e-tests/test biome.jsonc` finds nothing.
+- [ ] **Step 7: Verify** all three suites, compare 1280, 1680 and both collapsed sidebars with the issue's screenshots in both themes, then **commit** `feat(pipeline): lay out calibrate around the image`. Open PR 3.
 
 ---
 
@@ -383,11 +392,11 @@ Also: all five sections are open on first use; a closed one stays closed after a
 
 ### Task 10: Tablet and phone
 
-**Files:** Modify `src/components/shell/app-shell.tsx`, `src/app/pipeline/page.tsx`, `frame-strip.tsx`, `mask-stage.tsx`, `settings-panel.tsx`, `src/components/ui/button.tsx`, `input.tsx`, `select.tsx`. Create `e2e-web/tests/screen-sizes.spec.ts`. Test `__tests__/shell.test.tsx`.
+**Files:** Modify `src/components/shell/app-shell.tsx`, `src/app/pipeline/page.tsx`, `frame-strip.tsx`, `mask-stage.tsx`, `settings-panel.tsx`, `src/components/ui/button.tsx`, `input.tsx`, `select.tsx`, `checkbox.tsx`. Create `e2e-web/tests/screen-sizes.spec.ts`. Test `__tests__/shell.test.tsx`.
 
-**Interfaces:** Produces, in `e2e-web/tests/support.ts`, `expectFits(page: Page): Promise<void>`: the document does not scroll sideways, and every visible button and field can be scrolled into the viewport.
+**Interfaces:** Produces, in `e2e-web/tests/support.ts`, `expectFits(page: Page): Promise<void>`: the document does not scroll sideways, every visible button and field can be scrolled into the viewport, and under 600 px each is at least 44 px high, except the info icons. A checkbox counts with its label.
 
-- [ ] **Step 1: Write the failing tests.** Unit: at phone size there are four tabs, Sets, Image, Settings, Log; one panel is visible; the others are `hidden` but still in the document; starting a run opens Log; revealing `lensMask.radius` opens the tab holding it. Playwright, at 390x844, 820x1180, 1024x768, 1280x800 and 1680x1050: `expectFits` on the empty and on the loaded page. At 390, every button and field but the info icons is at least 44 px high.
+- [ ] **Step 1: Write the failing tests.** Unit: at phone size there are four tabs, Sets, Image, Settings, Log; one panel is visible; the others are `hidden` but still in the document; starting a run opens Log; revealing `lensMask.radius` opens the tab holding it. Playwright, at 390x844, 820x1180, 1024x768, 1280x800 and 1680x1050: `expectFits` on the empty and on the loaded page.
 - [ ] **Step 2: Run them.** Expected: FAIL at 390.
 - [ ] **Step 3: Implement.** Medium: the rail by default. Narrow: the rail, and settings in two columns below the image, with the page scrolling. Phone: bottom tabs as `role="tablist"`, the generate button above them on every tab, the mask fields under the image in place of their copy in Settings, and frames in a six-column grid. The 44 px height is a `max-sm:` class on the shared controls, and Tailwind's `sm` is 640 px, so set `--breakpoint-sm: 600px` in `@theme` and check the existing `sm:` uses in the dialogs.
 - [ ] **Step 4: Verify** and compare the tablet and phone screenshots, then **commit** `feat(ui): fit calibrate to tablets and phones`. Open PR 4.
@@ -398,20 +407,19 @@ Also: all five sections are open on first use; a closed one stays closed after a
 
 ### Task 11: Viewer in the shell
 
-**Files:** Create `src/app/viewer/view/viewer-results.ts`, `view-controls.tsx`, `src/lib/host/file-exists.ts`. Delete `view-control-card.tsx`. Modify `src/app/viewer/page.tsx`, `view/page.tsx`, `selection-details.tsx`, `illuminance-details.tsx`, `hover-luminance-details.tsx`, `e2e-tests/test/specs/app.e2e.ts`, `screen-sizes.spec.ts`. Test `__tests__/viewer-results.test.ts`.
+**Files:** Create `src/app/viewer/view/viewer-results.ts`, `view-controls.tsx`. Delete `view-control-card.tsx`. Modify `src/app/viewer/page.tsx`, `view/page.tsx`, `selection-details.tsx`, `illuminance-details.tsx`, `hover-luminance-details.tsx`, `e2e-tests/test/specs/app.e2e.ts`, `screen-sizes.spec.ts`. Test `__tests__/viewer-results.test.ts`.
 
 **Interfaces:** Produces:
 
 ```ts
-export function fileExists(path: string): Promise<boolean>; // never throws, never opens a dialog
 export interface ViewerResult { name: string; path: string; startedAt: string }
 export function listResults(
   runs: RunRecord[], exists: (path: string) => Promise<boolean>): Promise<ViewerResult[]>;
 ```
 
-- [ ] **Step 1: Write the failing tests.** Newest first; only `.hdr` outputs (`openableOutputs`); missing files left out; the same path once; at most 50 files checked. In a browser, a result from an earlier session is left out, since its file is gone.
+- [ ] **Step 1: Write the failing tests.** Newest first; only `.hdr` outputs (`openableOutputs`); missing files left out; a file whose check throws left out; the same path once; at most 50 files checked. In a browser, a result from an earlier session is left out, since its file is gone.
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Virtual paths go to `virtualExists`; on the desktop use the fs plugin's `exists` and treat a refusal as missing. Left: results, "Open .hdr", header fields. Center: image, "Recenter". Right: view type, exposure with "Reset", statistics, histogram. Dock: pixel and luminance. `/viewer` renders the same shell empty and keeps the id `image-viewer-input` on its drop target. A file that is not an HDR image shows the message from the "nothing open" screenshot, not only a toast. Phone tabs: Results, Image, Measure.
+- [ ] **Step 3: Implement.** Pass the existing `anyFileExists` from `src/lib/host-fs-tauri.ts`, which handles both hosts and opens no dialog. It throws when the desktop refuses a path, so `listResults` treats a throw as missing. Left: results, "Open .hdr", header fields. Center: image, "Recenter". Right: view type, exposure with "Reset", statistics, histogram. Dock: pixel and luminance. `/viewer` renders the same shell empty and keeps the id `image-viewer-input` on its drop target. A file that is not an HDR image shows the message from the "nothing open" screenshot, not only a toast. Phone tabs: Results, Image, Measure.
 - [ ] **Step 4: Extend `screen-sizes.spec.ts`** to `/viewer` and an open image. A test there runs the pipeline once and opens the result.
 - [ ] **Step 5: Verify** all three suites and **commit** `feat(viewer): move the cards into sidebars and list results`.
 
@@ -491,5 +499,5 @@ The version bump to 6.0.0 is its own PR once the milestone's other issues are se
 
 ## After this ships
 
-- **#161, scale and divisions of the exported false-color map (v6.1.0).** A new pipeline capability: `_fc.hdr` is always drawn at 1000 cd/m2 with 8 divisions. It does not touch the viewer's range from Task 12, which only changes the picture on screen. Its open question decides where the control goes. Chosen before a run, it is a sixth section in `src/app/pipeline/settings/`, with a new `SectionId`, and joins presets and run history. Applied to a finished picture, it is an action in the Viewer's right sidebar. Either fits the shell as built here, so nothing in this plan has to anticipate it.
+- **#161, scale and divisions of the exported false-color map (v6.1.0).** A new pipeline capability: `_fc.hdr` is always drawn at 1000 cd/m2 with 8 divisions. It does not touch the viewer's range from Task 12, which only changes the picture on screen. Its open question decides where the control goes. Chosen before a run, it is a sixth section in `src/app/pipeline/settings/`, and joins presets and run history. Applied to a finished picture, it is an action in the Viewer's right sidebar. Either fits the shell as built here, so nothing in this plan has to anticipate it.
 - **#173, settings per image set.** Shows the "Apply to" select from the mockups.
